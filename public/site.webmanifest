@@ -1,0 +1,13 @@
+{
+  "name": "Gitropolis",
+  "short_name": "Gitropolis",
+  "description": "Fly into a 3D night city of GitHub contributions and find the tower your commits built.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#070817",
+  "theme_color": "#070817",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
