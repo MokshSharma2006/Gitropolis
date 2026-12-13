@@ -4,7 +4,7 @@
 
 Type a GitHub username and a VTOL aircraft flies you across thousands of towers to the one built from that developer's real contribution graph. More contributions, taller tower. One floor per week of activity.
 
-**Live demo:** https://gitropolis-mokshsharma2006s-projects.vercel.app
+**Live demo:** https://gitropoliss.vercel.app/
 
 ---
 
