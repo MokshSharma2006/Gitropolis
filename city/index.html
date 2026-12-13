@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Your GitHub Tower – Gitropolis</title>
+  <meta name="description" content="Your GitHub contributions as a tower in a 3D city. Scroll to turn the camera around the city." />
+  <link rel="canonical" href="%SITE_URL%/city/" />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Gitropolis" />
+  <meta property="og:title" content="Your GitHub Tower – Gitropolis" />
+  <meta property="og:description" content="Your GitHub contributions as a tower in a 3D city." />
+  <meta property="og:url" content="%SITE_URL%/city/" />
+  <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="A night city with lit streets and cars and a plane flying toward a glowing green tower." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Your GitHub Tower – Gitropolis" />
+  <meta name="twitter:description" content="Your GitHub contributions as a tower in a 3D city." />
+  <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preconnect" href="https://api.github.com" crossorigin />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "%SITE_URL%/#website",
+        "url": "%SITE_URL%/",
+        "name": "Gitropolis",
+        "description": "A 3D night city where every GitHub contribution builds a taller tower.",
+        "inLanguage": "en"
+      }
+    ]
+  }
+  </script>
+</head>
+<body data-barba="wrapper" data-page="city">
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas id="city" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+
+  <header class="bar">
+    <a class="mark" href="/" aria-label="Gitropolis home">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 21V12h4v9zM9 21V6h4v15zM15 21V9h4v12zM9 3h4v1.5H9z"/></svg>
+      <span>Gitropolis</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="/#read" class="guide-link">Reading the skyline</a>
+      <a href="/#how" class="guide-link">How it works</a>
+      <a href="/#faq" class="guide-link">FAQ</a>
+      <a href="/vr/" data-barba-prevent>VR mode</a>
+    </nav>
+  </header>
+
+  <div id="alt" class="alt" hidden aria-hidden="true"><span id="alt-label">Altitude</span><span id="alt-val">0 m</span></div>
+  <div id="minimap" class="minimap" hidden role="img" aria-label="Minimap of the city. Click to look at a place."><span class="minimap-label">Map</span></div>
+  <div id="route" class="route" aria-hidden="true"><i></i></div>
+
+  <main id="main" data-barba="container" data-barba-namespace="city">
+      <section class="city-view" aria-labelledby="city-h">
+        <h1 id="city-h" class="sr">Your GitHub tower</h1>
+        <form id="fly-form" class="fly city-form" novalidate autocomplete="off">
+          <label for="username" class="sr">GitHub username</label>
+          <div class="field">
+            <span class="at" aria-hidden="true">@</span>
+            <input id="username" name="username" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="github-username" required aria-describedby="form-status" />
+            <button id="fly-btn" type="submit"><span class="btn-label">Fetch and fly</span></button>
+          </div>
+          <p id="form-status" class="status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="city-hint">Scroll to turn around the city. <button type="button" class="link-btn" id="explore-btn">Explore</button></p>
+        <div class="orbit-space" aria-hidden="true"></div>
+      </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <nav class="foot-nav" aria-label="Footer"><a href="/vr/" data-barba-prevent>VR mode</a></nav>
+      <p>Gitropolis, a 3D GitHub contribution city</p>
+      <p>GitHub is a trademark of GitHub, Inc. This project is independent and not endorsed by GitHub.</p>
+      <p class="credit-line">Aircraft model <a href="https://sketchfab.com/3d-models/fire-bug-aircraft-d9ddaa4f215145adb1d8b018801c9e6e" target="_blank" rel="noopener noreferrer">"FIRE BUG AIRCRAFT"</a> by <a href="https://sketchfab.com/VertaScan" target="_blank" rel="noopener noreferrer">VertaScan</a>, licensed <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Simplified and compressed for the web.</p>
+    </div>
+  </footer>
+
+  <aside id="tower-card" class="card" hidden aria-labelledby="card-name" data-open="true">
+    <header class="card-head">
+      <img id="card-avatar" alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer" />
+      <div class="who">
+        <p class="scan"><i></i>Tower scan</p>
+        <h2 id="card-name">@user</h2>
+        <p id="card-sub">Your tower</p>
+      </div>
+      <div class="card-actions">
+        <a id="stat-link" class="btn-solid" href="https://github.com" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        <button type="button" id="btn-explore" class="btn-ghost">Explore</button>
+        <button type="button" id="btn-share" class="btn-ghost">Share link</button>
+        <button type="button" id="btn-again" class="btn-ghost">Fly to another</button>
+      </div>
+      <button type="button" id="card-toggle" class="icon-btn" aria-expanded="true" aria-controls="card-body" aria-label="Collapse details"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </header>
+    <div id="card-body" class="card-body">
+      <div class="col-total">
+        <p class="big"><span id="stat-total">0</span><small id="stat-total-label">contributions in 12 months</small></p>
+        <p class="rank" id="stat-rank"></p>
+        <p class="demo-flag" id="demo-flag" hidden>Demo data, not this user's real activity</p>
+      </div>
+      <div class="col-graph">
+        <p class="heat-caption"><span id="stat-period">n/a</span><span>Busiest day <b id="stat-peak">0</b></span></p>
+        <div class="heat-scroll">
+          <div class="heat-months" id="heat-months" aria-hidden="true"></div>
+          <div class="heat-wrap">
+            <div class="heat-days" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
+            <div class="heat" id="heat" role="img" aria-label="Contribution graph"></div>
+          </div>
+        </div>
+        <div class="heat-legend" aria-hidden="true"><span>Less</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>More</span></div>
+      </div>
+      <dl class="facts">
+        <div><dt>Tower height</dt><dd id="stat-height">0 m</dd></div>
+        <div><dt>Public repositories</dt><dd id="stat-repos">n/a</dd></div>
+        <div><dt>Followers</dt><dd id="stat-followers">n/a</dd></div>
+        <div><dt>Following</dt><dd id="stat-following">n/a</dd></div>
+        <div><dt>Active days</dt><dd id="stat-active">0</dd></div>
+        <div><dt>Longest streak</dt><dd id="stat-streak">0 days</dd></div>
+      </dl>
+      <p class="credit">Aircraft model <a href="https://sketchfab.com/3d-models/fire-bug-aircraft-d9ddaa4f215145adb1d8b018801c9e6e" target="_blank" rel="noopener noreferrer">"FIRE BUG AIRCRAFT"</a> by <a href="https://sketchfab.com/VertaScan" target="_blank" rel="noopener noreferrer">VertaScan</a>, licensed <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Simplified and compressed for the web.</p>
+    </div>
+  </aside>
+
+  <div id="explore-bar" class="explore-bar" hidden>
+    <p>Drag to rotate. Scroll or pinch to zoom. Click a tower to inspect it.</p>
+    <button type="button" id="explore-done" class="btn-ghost">Done</button>
+  </div>
+  <aside id="inspect" class="inspect" hidden aria-live="polite">
+    <button type="button" id="inspect-close" class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+    <div class="inspect-head"><img id="inspect-avatar" alt="" width="40" height="40" hidden referrerpolicy="no-referrer" /><div><h2 id="inspect-title">Tower</h2><p id="inspect-sub"></p></div></div>
+    <dl class="facts"><div><dt>Contributions</dt><dd id="inspect-total">0</dd></div><div><dt>Height</dt><dd id="inspect-height">0 m</dd></div></dl>
+    <p id="inspect-note" class="rank"></p>
+    <div class="actions"><button type="button" id="inspect-fly" class="btn-solid" hidden>Fly to this developer</button><a id="inspect-link" class="btn-ghost" href="https://github.com" target="_blank" rel="noopener noreferrer" hidden>View on GitHub</a></div>
+  </aside>
+
+  <div id="tower-tag" class="tag" hidden><span id="tag-text"></span></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
