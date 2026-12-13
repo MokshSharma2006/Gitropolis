@@ -1,0 +1,29 @@
+{
+  "name": "gitropolis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fly into a 3D night city of GitHub contributions. Babylon.js city, A-Frame VR page, Barba.js transitions, Vercel function backend.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "seed": "node scripts/seed-developers.mjs",
+    "pages": "python3 scripts/make-pages.py"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^9.38.1",
+    "@babylonjs/loaders": "^9.39.0",
+    "@barba/core": "^2.10.3",
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1",
+    "aframe": "^1.8.0",
+    "animejs": "^5.0.0",
+    "locomotive-scroll": "^5.1.2",
+    "motion": "^15.0.2",
+    "pixi.js": "^8.23.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.1"
+  }
+}
