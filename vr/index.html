@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Gitropolis VR – Fly Through the GitHub City in WebXR</title>
+  <meta name="description" content="Ride a flight through a 3D night city to your GitHub tower in VR. Built with A-Frame and WebXR; works in a headset, on a phone or on desktop." />
+  <link rel="canonical" href="%SITE_URL%/vr/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Gitropolis" />
+  <meta property="og:title" content="Gitropolis VR – Fly Through the GitHub City in WebXR" />
+  <meta property="og:description" content="Enter a GitHub username and ride the flight to your tower in VR." />
+  <meta property="og:url" content="%SITE_URL%/vr/" />
+  <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+</head>
+<body>
+  <div class="ui" id="ui">
+    <h1>Gitropolis VR</h1>
+    <p>Enter a GitHub username, ride the flight, then look around. In a headset, press Enter VR.</p>
+    <form id="vr-form" novalidate autocomplete="off">
+      <label for="vr-user" class="sr" style="position:absolute;left:-9999px">GitHub username</label>
+      <div class="field"><span>@</span><input id="vr-user" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="github-username" /><button class="go" id="vr-go" type="submit">Fetch and fly</button></div>
+    </form>
+    <p class="status" id="vr-status" role="status" aria-live="polite"></p>
+    <div class="row">
+      <button class="ghost" id="vr-enter" type="button" hidden>Enter VR</button>
+      <button class="ghost" id="vr-again" type="button" hidden>Ride again</button>
+      <a class="ghost btn" href="/">Back to the site</a>
+    </div>
+    <p class="hint">Drag to look. On phones, move the device. WebXR needs HTTPS.</p>
+  </div>
+
+  <a-scene id="scene" gitropolis-city="size: 45" rig-driver
+    vr-mode-ui="enabled: false" loading-screen="enabled: false"
+    renderer="antialias: true; foveationLevel: 1; powerPreference: high-performance"
+    webxr="optionalFeatures: local-floor, bounded-floor"
+    fog="type: exponential; color: #10202c; density: 0.0013"
+    background="color: #0b1a2b">
+    <a-entity id="rig" position="0 210 520">
+      <a-entity id="cam" camera="fov: 70; far: 4000" look-controls="reverseMouseDrag: false" wasd-controls="enabled: false"></a-entity>
+    </a-entity>
+  </a-scene>
+
+  <noscript><p style="position:fixed;left:1rem;bottom:1rem;color:#a3a8b5">The VR city needs JavaScript and WebGL.</p></noscript>
+  <script type="module" src="/src/vr/main.js"></script>
+</body>
+</html>
