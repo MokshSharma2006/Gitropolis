@@ -1,0 +1,149 @@
+{
+ "updated": "2026-12-09",
+ "developers": [
+  {
+   "login": "torvalds",
+   "total": 3922
+  },
+  {
+   "login": "gaearon",
+   "total": 1004
+  },
+  {
+   "login": "sindresorhus",
+   "total": 6717
+  },
+  {
+   "login": "yyx990803",
+   "total": 5035
+  },
+  {
+   "login": "addyosmani",
+   "total": 3104
+  },
+  {
+   "login": "paulirish",
+   "total": 5301
+  },
+  {
+   "login": "kentcdodds",
+   "total": 13992
+  },
+  {
+   "login": "mrdoob",
+   "total": 3049
+  },
+  {
+   "login": "antirez",
+   "total": 1255
+  },
+  {
+   "login": "mojombo",
+   "total": 364
+  },
+  {
+   "login": "JakeWharton",
+   "total": 5072
+  },
+  {
+   "login": "jessfraz",
+   "total": 10616
+  },
+  {
+   "login": "bradfitz",
+   "total": 8152
+  },
+  {
+   "login": "rich-harris",
+   "total": 3315
+  },
+  {
+   "login": "sebmarkbage",
+   "total": 100
+  },
+  {
+   "login": "dhh",
+   "total": 21183
+  },
+  {
+   "login": "fabpot",
+   "total": 19447
+  },
+  {
+   "login": "taylorotwell",
+   "total": 18317
+  },
+  {
+   "login": "evanw",
+   "total": 198
+  },
+  {
+   "login": "mitchellh",
+   "total": 10258
+  },
+  {
+   "login": "tpope",
+   "total": 1255
+  },
+  {
+   "login": "junegunn",
+   "total": 992
+  },
+  {
+   "login": "BurntSushi",
+   "total": 1315
+  },
+  {
+   "login": "dtolnay",
+   "total": 3782
+  },
+  {
+   "login": "gvanrossum",
+   "total": 344
+  },
+  {
+   "login": "jashkenas",
+   "total": 18818
+  },
+  {
+   "login": "getify",
+   "total": 135
+  },
+  {
+   "login": "karpathy",
+   "total": 412
+  },
+  {
+   "login": "ggerganov",
+   "total": 4927
+  },
+  {
+   "login": "wesbos",
+   "total": 2003
+  },
+  {
+   "login": "bvaughn",
+   "total": 1164
+  },
+  {
+   "login": "egoist",
+   "total": 10858
+  },
+  {
+   "login": "developit",
+   "total": 8162
+  },
+  {
+   "login": "lukeed",
+   "total": 2309
+  },
+  {
+   "login": "nzakas",
+   "total": 1264
+  },
+  {
+   "login": "feross",
+   "total": 108
+  }
+ ]
+}

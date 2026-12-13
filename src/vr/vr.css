@@ -1,0 +1,22 @@
+@import '@fontsource-variable/geist/wght.css';
+@import '@fontsource-variable/geist-mono/wght.css';
+:root { --bg: #0b1220; --surface: #111a2c; --raised: #172338; --hair-2: rgba(226, 232, 240, 0.17); --t1: #f1f5f9; --t2: #aab6c8; --t3: #8493a8; --accent: #22c55e; --on-accent: #052e16; --sans: 'Geist Variable', 'Geist', system-ui, sans-serif; --mono: 'Geist Mono Variable', ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--t1); font: 400 1rem/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+.ui { position: fixed; z-index: 10; left: 1rem; top: 1rem; width: min(24rem, calc(100vw - 2rem)); background: rgba(17, 26, 44, 0.94); border: 1px solid var(--hair-2); border-radius: 16px; padding: 1rem; }
+.ui h1 { font-size: 1.125rem; font-weight: 500; letter-spacing: -0.01em; margin: 0 0 0.25rem; }
+.ui p { margin: 0 0 0.75rem; color: var(--t2); font-size: 0.875rem; }
+.field { display: flex; gap: 0.25rem; background: var(--bg); border: 1px solid var(--hair-2); border-radius: 12px; padding: 0.25rem 0.25rem 0.25rem 0.75rem; align-items: center; }
+.field:focus-within { border-color: var(--t2); }
+.field span { color: var(--t3); font-family: var(--mono); }
+.field input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--t1); font: inherit; padding: 0.5rem 0.25rem; }
+button, .btn { appearance: none; cursor: pointer; border: 0; border-radius: 8px; min-height: 2.5rem; padding: 0 1rem; font: 500 0.875rem var(--sans); }
+.go { background: var(--accent); color: var(--on-accent); }
+.go[disabled] { background: var(--raised); color: var(--t2); cursor: progress; }
+.row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.ghost { background: transparent; color: var(--t1); border: 1px solid var(--hair-2); text-decoration: none; display: inline-grid; place-items: center; }
+.ghost[hidden] { display: none; }
+.status { min-height: 1.4rem; margin: 0.5rem 0 0; font-size: 0.8125rem; color: var(--t2); }
+.status.err { color: #fb7185; }
+.hint { font: 400 0.75rem var(--mono); color: var(--t3); margin: 0.75rem 0 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
