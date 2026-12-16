@@ -142,6 +142,17 @@ async function initMinimap() {
   host.hidden = false;
   try {
     const { createMinimap } = await import('./ui/minimap.js');
+    host.tabIndex = 0;
+    host.setAttribute('role', 'application');
+    host.setAttribute('aria-label', 'Minimap. Use the arrow keys to move the view around the city.');
+    host.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      if (!exploring) startExplore();
+      const { cam } = city.getMapState();
+      if (exploring) city.focusAt(cam.x + step[0] * 90, cam.z + step[1] * 90);
+    });
     minimap = await createMinimap(host, city, {
       onSelect: (x, z) => { if (!exploring) startExplore(); if (exploring) city.focusAt(x, z); },
     });
@@ -230,9 +241,10 @@ async function run(login, demo) {
   if (btn) { btn.disabled = true; $('.btn-label', btn).textContent = 'Scanning…'; }
   setStatus(`Looking up @${login}…`);
   try {
-    const { profile, days } = demo
+    const { profile, days, source } = demo
       ? { profile: { login, name: login, avatar: '', url: `https://github.com/${login}`, followers: null, following: null, repos: null }, days: demoContributions(login) }
       : await fetchDeveloper(login);
+    if (source === 'direct') toast('Server unavailable: read from GitHub directly');
     const stats = summarize(days);
     current = { profile, stats, days, demo };
     setStatus('');
@@ -336,10 +348,11 @@ function showCard(profile, stats, demo, c) {
   const rank = $('#stat-rank');
   if (c && stats.total > 0) {
     const pct = Math.round(c.percentileFor(stats.total) * 100);
-    rank.textContent = `Taller than ${pct}% of the ${fmt(c.stats.residents)} towers around you.`;
+    rank.textContent = `Taller than ${pct}% of the simulated skyline (${fmt(c.stats.residents)} towers).`;
   } else if (stats.total === 0) rank.textContent = 'No public contributions in the last 12 months yet, so the tower is just breaking ground.';
   else rank.textContent = '';
   $('#demo-flag').hidden = !demo;
+  $('#btn-share').hidden = !!demo;
 
   const { cols } = buildHeat(current.days);
   requestAnimationFrame(() => { const sc = $('.heat-scroll'); if (sc) sc.scrollLeft = sc.scrollWidth; });
@@ -396,7 +409,7 @@ function onPick(r) {
   $('#inspect-total').textContent = fmt(r.total);
   $('#inspect-height').textContent = `${fmt(h)} m`;
   const note = $('#inspect-note');
-  if (r.kind === 'sim') note.textContent = `Taller than ${Math.round((r.percentile ?? 0) * 100)}% of the city. This tower is simulated to fill out the skyline.`;
+  if (r.kind === 'sim') note.textContent = `Taller than ${Math.round((r.percentile ?? 0) * 100)}% of the simulated skyline. This tower is made up to fill out the city.`;
   else if (r.kind === 'dev') note.textContent = `Cached total from ${sample.updated}. Fly there to load live data.`;
   else note.textContent = '';
   const fly = $('#inspect-fly');
@@ -410,6 +423,7 @@ function onPick(r) {
 }
 
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && body.classList.contains('flying')) { city?.skipFlight(); return; }
   if (!exploring) return;
   const k = e.key;
   if (k === 'Escape') stopExplore();
@@ -442,6 +456,7 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('click', async (e) => {
   const t = e.target;
+  if (t.closest?.('#skip-flight')) { city?.skipFlight(); return; }
   const chip = t.closest?.('.chip');
   if (chip) { $('#username').value = chip.dataset.user; $('#fly-form').requestSubmit(); return; }
   if (t.closest?.('#explore-btn, #btn-explore')) { startExplore(); return; }
@@ -455,6 +470,7 @@ document.addEventListener('click', async (e) => {
 });
 
 function resetTower() {
+  current = null;
   $('#tower-card').hidden = true;
   city?.leaveTower();
   body.classList.remove('arrived', 'flying');
@@ -516,7 +532,7 @@ function onPage(ns) {
   if (ns === 'city') {
     const login = parseUsername(new URLSearchParams(location.search).get('u') || '');
     if (pendingFly) { pendingFly = false; busy = true; takeOff().finally(() => { busy = false; }); }
-    else if (login && isValidUsername(login) && !current) { const inp = $('#username'); if (inp) inp.value = login; run(login, false); }
+    else if (login && isValidUsername(login) && !busy && (!city || city.mode === 'idle')) { const inp = $('#username'); if (inp) inp.value = login; run(login, false); }
   }
 }
 

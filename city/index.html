@@ -60,6 +60,9 @@
     </nav>
   </header>
 
+  <datalist id="sample-devs"><option value="torvalds"></option><option value="gaearon"></option><option value="sindresorhus"></option><option value="yyx990803"></option><option value="addyosmani"></option><option value="paulirish"></option><option value="kentcdodds"></option><option value="mrdoob"></option><option value="antirez"></option><option value="mojombo"></option><option value="JakeWharton"></option><option value="jessfraz"></option><option value="bradfitz"></option><option value="rich-harris"></option><option value="sebmarkbage"></option><option value="dhh"></option><option value="fabpot"></option><option value="taylorotwell"></option><option value="evanw"></option><option value="mitchellh"></option><option value="tpope"></option><option value="junegunn"></option><option value="BurntSushi"></option><option value="dtolnay"></option><option value="gvanrossum"></option><option value="jashkenas"></option><option value="getify"></option><option value="karpathy"></option><option value="ggerganov"></option><option value="wesbos"></option><option value="bvaughn"></option><option value="egoist"></option><option value="developit"></option><option value="lukeed"></option><option value="nzakas"></option><option value="feross"></option></datalist>
+  <button type="button" id="skip-flight" class="skip-flight">Skip flight</button>
+
   <div id="alt" class="alt" hidden aria-hidden="true"><span id="alt-label">Altitude</span><span id="alt-val">0 m</span></div>
   <div id="minimap" class="minimap" hidden role="img" aria-label="Minimap of the city. Click to look at a place."><span class="minimap-label">Map</span></div>
   <div id="route" class="route" aria-hidden="true"><i></i></div>
@@ -71,7 +74,7 @@
           <label for="username" class="sr">GitHub username</label>
           <div class="field">
             <span class="at" aria-hidden="true">@</span>
-            <input id="username" name="username" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="github-username" required aria-describedby="form-status" />
+            <input id="username" name="username" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="github-username" list="sample-devs" required aria-describedby="form-status" />
             <button id="fly-btn" type="submit"><span class="btn-label">Fetch and fly</span></button>
           </div>
           <p id="form-status" class="status" role="status" aria-live="polite"></p>
@@ -85,7 +88,7 @@
     <div class="wrap">
       <nav class="foot-nav" aria-label="Footer"><a href="/vr/" data-barba-prevent>VR mode</a></nav>
       <p>Gitropolis, a 3D GitHub contribution city</p>
-      <p>GitHub is a trademark of GitHub, Inc. This project is independent and not endorsed by GitHub.</p>
+      <p>GitHub is a trademark of GitHub, Inc. This project is independent and not endorsed by GitHub. <a href="https://github.com/MokshSharma2006/Gitropolis" target="_blank" rel="noopener noreferrer">Source code and issues</a>.</p>
       <p class="credit-line">Aircraft model <a href="https://sketchfab.com/3d-models/fire-bug-aircraft-d9ddaa4f215145adb1d8b018801c9e6e" target="_blank" rel="noopener noreferrer">"FIRE BUG AIRCRAFT"</a> by <a href="https://sketchfab.com/VertaScan" target="_blank" rel="noopener noreferrer">VertaScan</a>, licensed <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Simplified and compressed for the web.</p>
     </div>
   </footer>

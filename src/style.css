@@ -375,3 +375,8 @@ body.flying .guide-link, body.arrived .guide-link { display: none; }
 .credit { grid-column: 1 / -1; margin: 0; padding-top: 0.5rem; border-top: 1px solid rgba(56, 189, 248, 0.14); font: 400 0.625rem/1.5 var(--mono); color: var(--t3); }
 .credit a, .credit-line a { color: var(--t2); text-underline-offset: 3px; }
 .credit a:hover, .credit-line a:hover { color: var(--t1); }
+
+/* skip the flight */
+.skip-flight { display: none; }
+body.flying .skip-flight { display: block; position: fixed; z-index: 45; left: 50%; bottom: calc(1.5rem + env(safe-area-inset-bottom)); transform: translateX(-50%); appearance: none; cursor: pointer; min-height: 2.5rem; padding: 0 1.25rem; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.4); background: rgba(11, 18, 32, 0.9); color: var(--t1); font: 500 0.875rem var(--sans); }
+body.flying .skip-flight:hover { border-color: var(--cyan); }

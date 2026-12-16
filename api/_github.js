@@ -10,12 +10,21 @@ const GQL = `query($login:String!){ user(login:$login){
 
 const LEVELS = { NONE: 0, FIRST_QUARTILE: 1, SECOND_QUARTILE: 2, THIRD_QUARTILE: 3, FOURTH_QUARTILE: 4 };
 
+/** fetch with a timeout, so a slow GitHub cannot hold the function open. */
+async function get(url, init = {}) {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(8000) });
+  } catch {
+    throw new UpstreamError(504, 'timeout', 'GitHub took too long to answer.');
+  }
+}
+
 export class UpstreamError extends Error {
   constructor(status, code, message) { super(message); this.status = status; this.code = code; }
 }
 
 async function viaGraphQL(login, token) {
-  const res = await fetch('https://api.github.com/graphql', {
+  const res = await get('https://api.github.com/graphql', {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'User-Agent': 'gitropolis' },
     body: JSON.stringify({ query: GQL, variables: { login } }),
@@ -50,18 +59,19 @@ export function parseCalendar(html) {
     days.push({ date: m[1], count: counts.get(m[2]) ?? 0, level: Number(m[3]) });
   }
   days.sort((a, b) => (a.date < b.date ? -1 : 1));
-  return days;
+  // GitHub changed its markup if most cells have no matching count: fail rather than draw zeros.
+  return counts.size >= days.length * 0.98 ? days : [];
 }
 
 async function viaPublic(login) {
   const [cal, rest] = await Promise.all([
-    fetch(`https://github.com/users/${encodeURIComponent(login)}/contributions`, { headers: { 'User-Agent': 'gitropolis' } }),
-    fetch(`https://api.github.com/users/${encodeURIComponent(login)}`, { headers: { 'User-Agent': 'gitropolis', Accept: 'application/vnd.github+json' } }),
+    get(`https://github.com/users/${encodeURIComponent(login)}/contributions`, { headers: { 'User-Agent': 'gitropolis' } }),
+    get(`https://api.github.com/users/${encodeURIComponent(login)}`, { headers: { 'User-Agent': 'gitropolis', Accept: 'application/vnd.github+json' } }),
   ]);
   if (cal.status === 404 || rest.status === 404) throw new UpstreamError(404, 'not-found', `No GitHub user called @${login}.`);
   if (!cal.ok) throw new UpstreamError(502, 'upstream', 'GitHub did not answer.');
   const days = parseCalendar(await cal.text());
-  if (!days.length) throw new UpstreamError(502, 'upstream', 'Could not read the contribution calendar.');
+  if (days.length < 300) throw new UpstreamError(502, 'upstream', 'Could not read the contribution calendar.');
   let profile = { login, name: login, avatar: `https://github.com/${login}.png?size=120`, url: `https://github.com/${login}`, followers: null, following: null, repos: null };
   if (rest.ok) {
     const j = await rest.json();
@@ -70,6 +80,11 @@ async function viaPublic(login) {
   return { profile, days, source: 'public' };
 }
 
+let warned = false;
 export async function fetchUser(login, token) {
+  if (!token && process.env.VERCEL_ENV === 'production' && !warned) {
+    warned = true;
+    console.warn('GITHUB_TOKEN is not set: reading the public calendar, which GitHub can rate-limit. Set the token in Vercel.');
+  }
   return token ? viaGraphQL(login, token) : viaPublic(login);
 }

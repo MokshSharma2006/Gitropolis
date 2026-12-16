@@ -13,7 +13,13 @@ import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
 import { Material } from '@babylonjs/core/Materials/material';
 import { Constants } from '@babylonjs/core/Engines/constants';
 import { ImportMeshAsync } from '@babylonjs/core/Loading/sceneLoader';
-import '@babylonjs/loaders/glTF/2.0';
+// Only the glTF loader parts this model needs (the full bundle adds about 250 KB gzipped).
+import '@babylonjs/loaders/glTF/glTFFileLoader';
+import '@babylonjs/loaders/glTF/2.0/glTFLoader';
+import '@babylonjs/loaders/glTF/2.0/Extensions/EXT_texture_webp';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_clearcoat';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_emissive_strength';
+import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import aircraftUrl from '../assets/aircraft.glb?url';
 import { animate, createTimeline, cubicBezier, stagger } from 'animejs';
 import { clamp, smooth, capHeight, SCALE } from './config.js';
@@ -417,5 +423,8 @@ export function createFlight(ctx) {
     return { tan: curTan.asArray().map((v) => +v.toFixed(2)), nose: n(0, 0, 1), left: n(1, 0, 0), up: n(0, 1, 0), roll: +st.roll.toFixed(2), phase: st.phase, u: +st.u.toFixed(2) };
   }
 
-  return { launch, clear, update, chasePose, towerPose, state: st, plane, debug };
+  /** Jump straight to the landing (used by the Skip button). */
+  function skip() { if (tl.main && st.phase === 'path') tl.main.complete(); }
+
+  return { launch, clear, update, chasePose, towerPose, state: st, plane, debug, skip };
 }

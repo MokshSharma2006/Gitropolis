@@ -70,7 +70,7 @@
             "name": "How is my tower's height calculated?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Height grows with your total contributions over the last 12 months, using the same formula for every tower in the city. Your tower also has one lit floor per week, and brighter greens mark busier weeks."
+              "text": "Height grows with your total contributions over the last 12 months, using the same formula for every tower in the city. Your tower also has one lit floor per week, and brighter greens mark busier weeks. Height measures activity, not skill or code quality."
             }
           },
           {
@@ -94,7 +94,7 @@
             "name": "Do I need to log in or share a token?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. Gitropolis reads public data. There is no account, no login and no access token on your side. The site's own GitHub token, if one is configured, stays on the server."
+              "text": "No. Gitropolis reads public data. There is no account, no login and no access token on your side. The site's own GitHub token, if one is configured, stays on the server. Normally your browser only talks to this site. If its server function is unavailable, your browser may ask GitHub and a public contribution-graph mirror directly, and those services can then see your IP address and the username."
             }
           },
           {
@@ -126,7 +126,15 @@
             "name": "Where does the data come from?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "A small server function reads the public contribution calendar and profile from GitHub and caches each lookup for an hour. If you add a GitHub token on the server it uses the GraphQL API instead. Nothing is sent from your browser except the username you type."
+              "text": "A small server function reads the public contribution calendar and profile from GitHub and caches each lookup for an hour. If you add a GitHub token on the server it uses the GraphQL API instead. The username goes to this site's server. Only if that is unavailable does your browser ask GitHub, and a public contribution-graph mirror, directly."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a sample developer be removed?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Open an issue on the project's GitHub repository and the tower will be removed."
             }
           },
           {
@@ -161,6 +169,9 @@
     </nav>
   </header>
 
+  <datalist id="sample-devs"><option value="torvalds"></option><option value="gaearon"></option><option value="sindresorhus"></option><option value="yyx990803"></option><option value="addyosmani"></option><option value="paulirish"></option><option value="kentcdodds"></option><option value="mrdoob"></option><option value="antirez"></option><option value="mojombo"></option><option value="JakeWharton"></option><option value="jessfraz"></option><option value="bradfitz"></option><option value="rich-harris"></option><option value="sebmarkbage"></option><option value="dhh"></option><option value="fabpot"></option><option value="taylorotwell"></option><option value="evanw"></option><option value="mitchellh"></option><option value="tpope"></option><option value="junegunn"></option><option value="BurntSushi"></option><option value="dtolnay"></option><option value="gvanrossum"></option><option value="jashkenas"></option><option value="getify"></option><option value="karpathy"></option><option value="ggerganov"></option><option value="wesbos"></option><option value="bvaughn"></option><option value="egoist"></option><option value="developit"></option><option value="lukeed"></option><option value="nzakas"></option><option value="feross"></option></datalist>
+  <button type="button" id="skip-flight" class="skip-flight">Skip flight</button>
+
   <div id="alt" class="alt" hidden aria-hidden="true"><span id="alt-label">Altitude</span><span id="alt-val">0 m</span></div>
   <div id="minimap" class="minimap" hidden role="img" aria-label="Minimap of the city. Click to look at a place."><span class="minimap-label">Map</span></div>
   <div id="route" class="route" aria-hidden="true"><i></i></div>
@@ -168,14 +179,14 @@
   <main id="main" data-barba="container" data-barba-namespace="home">
       <section class="hero" id="top" aria-labelledby="h1">
         <div class="hero-copy" id="hero-copy">
-          <h1 id="h1">Fly to the tower your GitHub commits built</h1>
+          <h1 id="h1">Fly to the tower your GitHub contributions built</h1>
           <p class="lead">Gitropolis turns your last 12 months of GitHub contributions into a skyscraper in a living 3D city. Enter a username and a plane takes you to your tower. Then scroll to drive through the streets.</p>
 
           <form id="fly-form" class="fly" novalidate autocomplete="off">
             <label for="username" class="sr">GitHub username</label>
             <div class="field">
               <span class="at" aria-hidden="true">@</span>
-              <input id="username" name="username" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="github-username" required aria-describedby="form-status" />
+              <input id="username" name="username" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="github-username" list="sample-devs" required aria-describedby="form-status" />
               <button id="fly-btn" type="submit"><span class="btn-label">Fetch and fly</span></button>
             </div>
             <p id="form-status" class="status" role="status" aria-live="polite"></p>
@@ -201,9 +212,9 @@
           <div class="rows">
             <article class="row">
               <h3>Height is contribution count</h3>
-              <p>One rule sizes every tower, yours included. About 10 contributions stand near 7 m, 100 reach 19 m, 1,000 climb to 62 m and 5,000 pass 150 m. A taller tower always means more activity.</p>
+              <p>One rule sizes every tower, yours included. About 10 contributions stand near 9 m, 100 reach 19 m, 1,000 climb to 62 m and 5,000 pass 150 m. A taller tower always means more activity.</p>
               <ul class="scale" aria-label="Height by contributions">
-                <li style="--h:7"><i></i><b>10</b></li>
+                <li style="--h:9"><i></i><b>10</b></li>
                 <li style="--h:19"><i></i><b>100</b></li>
                 <li style="--h:62"><i></i><b>1,000</b></li>
                 <li style="--h:150"><i></i><b>5,000</b></li>
@@ -222,7 +233,7 @@
             </article>
             <article class="row">
               <h3>One floor for every week</h3>
-              <p>Your tower is stacked from 53 floors, oldest week at the base and this week at the crown. Brighter greens are your busier weeks, like the squares on your contribution graph.</p>
+              <p>Your tower is stacked from about 53 floors, one per calendar week, oldest week at the base and this week at the crown. Brighter greens are your busier weeks, like the squares on your contribution graph.</p>
             </article>
             <article class="row">
               <h3>Streets, cars and people</h3>
@@ -250,14 +261,15 @@
           <h2 id="faq-h">Questions</h2>
           <div class="qa">
             <details><summary>What is Gitropolis?</summary><p>A free 3D GitHub contribution visualizer. It turns the last twelve months of a public contribution graph into a skyscraper and flies you to it through a night city.</p></details>
-            <details><summary>How is my tower's height calculated?</summary><p>Height grows with your total contributions over the last 12 months, using the same formula for every tower in the city. Your tower also has one lit floor per week, and brighter greens mark busier weeks.</p></details>
+            <details><summary>How is my tower's height calculated?</summary><p>Height grows with your total contributions over the last 12 months, using the same formula for every tower in the city. Your tower also has one lit floor per week, and brighter greens mark busier weeks. Height measures activity, not skill or code quality.</p></details>
             <details><summary>Are the other buildings real GitHub users?</summary><p>Mostly no. About three dozen towers with bright white roofs are real public developers whose contribution totals are cached, and you can click them to inspect them. The rest of the skyline is simulated and sized like typical GitHub activity.</p></details>
             <details><summary>Does it count commits or contributions?</summary><p>It uses the contribution total shown on a GitHub profile, which includes commits, pull requests, issues and code reviews. Private contributions appear only if the user shows them on their profile.</p></details>
-            <details><summary>Do I need to log in or share a token?</summary><p>No. Gitropolis reads public data. There is no account, no login and no access token on your side. The site's own GitHub token, if one is configured, stays on the server.</p></details>
+            <details><summary>Do I need to log in or share a token?</summary><p>No. Gitropolis reads public data. There is no account, no login and no access token on your side. The site's own GitHub token, if one is configured, stays on the server. Normally your browser only talks to this site. If its server function is unavailable, your browser may ask GitHub and a public contribution-graph mirror directly, and those services can then see your IP address and the username.</p></details>
             <details><summary>Can I explore the city myself?</summary><p>Yes. Choose Explore the city, then drag to rotate, scroll or pinch to zoom, and click any tower to inspect it. Arrow keys and the plus and minus keys work too.</p></details>
             <details><summary>Is there a VR mode?</summary><p>Yes. The VR page builds the same city with A-Frame and WebXR. Enter a username, then press the headset button to ride the flight in VR. It also works on phones and desktops without a headset.</p></details>
             <details><summary>Is the city a real city?</summary><p>It is built like one: streets with lane markings and crosswalks, pavements with people walking, parks and trees, street lamps, traffic signals, and cars that follow each other and stop at red lights. The towers are the data layer, sized by GitHub contributions. It is not a map of any real place.</p></details>
-            <details><summary>Where does the data come from?</summary><p>A small server function reads the public contribution calendar and profile from GitHub and caches each lookup for an hour. If you add a GitHub token on the server it uses the GraphQL API instead. Nothing is sent from your browser except the username you type.</p></details>
+            <details><summary>Where does the data come from?</summary><p>A small server function reads the public contribution calendar and profile from GitHub and caches each lookup for an hour. If you add a GitHub token on the server it uses the GraphQL API instead. The username goes to this site's server. Only if that is unavailable does your browser ask GitHub, and a public contribution-graph mirror, directly.</p></details>
+            <details><summary>Can a sample developer be removed?</summary><p>Yes. Open an issue on the project's GitHub repository and the tower will be removed.</p></details>
             <details><summary>Does it work on phones?</summary><p>Yes. Phones get a lighter city with fewer buildings and simpler effects, and the page honours the reduced motion setting on your device.</p></details>
           </div>
         </div>
@@ -276,7 +288,7 @@
     <div class="wrap">
       <nav class="foot-nav" aria-label="Footer"><a href="/vr/" data-barba-prevent>VR mode</a></nav>
       <p>Gitropolis, a 3D GitHub contribution city</p>
-      <p>GitHub is a trademark of GitHub, Inc. This project is independent and not endorsed by GitHub.</p>
+      <p>GitHub is a trademark of GitHub, Inc. This project is independent and not endorsed by GitHub. <a href="https://github.com/MokshSharma2006/Gitropolis" target="_blank" rel="noopener noreferrer">Source code and issues</a>.</p>
       <p class="credit-line">Aircraft model <a href="https://sketchfab.com/3d-models/fire-bug-aircraft-d9ddaa4f215145adb1d8b018801c9e6e" target="_blank" rel="noopener noreferrer">"FIRE BUG AIRCRAFT"</a> by <a href="https://sketchfab.com/VertaScan" target="_blank" rel="noopener noreferrer">VertaScan</a>, licensed <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Simplified and compressed for the web.</p>
     </div>
   </footer>

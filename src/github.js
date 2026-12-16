@@ -74,7 +74,7 @@ export async function fetchDeveloper(login, signal) {
     const type = res.headers.get('content-type') || '';
     if (type.includes('application/json')) {
       const j = await res.json();
-      if (res.ok && j.profile && Array.isArray(j.days) && j.days.length) return { profile: j.profile, days: j.days };
+      if (res.ok && j.profile && Array.isArray(j.days) && j.days.length) return { profile: j.profile, days: j.days, source: 'server' };
       if (res.status === 404) throw new GhError('not-found', j.message || `No GitHub user called @${login}.`);
       if (res.status === 400) throw new GhError('invalid', j.message || 'That does not look like a GitHub username.');
     }
@@ -83,7 +83,7 @@ export async function fetchDeveloper(login, signal) {
     // Network trouble or no function available: fall through to the direct calls.
   }
   const [profile, days] = await Promise.all([fetchProfile(login, signal), fetchContributions(login, signal)]);
-  return { profile, days };
+  return { profile, days, source: 'direct' };
 }
 
 /** Deterministic, clearly-labelled sample data, used only if the visitor chooses "demo data". */
@@ -126,9 +126,9 @@ export function summarize(days) {
   if (k >= 0 && days[k].count === 0) k--;
   for (; k >= 0 && days[k].count > 0; k--) current++;
 
-  const weeks = [];
-  for (let i = 0; i < days.length; i += 7) {
-    weeks.push(days.slice(i, i + 7).reduce((a, d) => a + d.count, 0));
-  }
+  // Same Sunday-start weeks as the heatmap, so floors and graph columns line up.
+  const offset = days.length ? new Date(`${days[0].date}T00:00:00`).getDay() : 0;
+  const weeks = Array(Math.ceil((days.length + offset) / 7)).fill(0);
+  days.forEach((d, i) => { weeks[Math.floor((i + offset) / 7)] += d.count; });
   return { total, active, bestStreak: best, currentStreak: current, peak, weeks, dayCount: days.length };
 }

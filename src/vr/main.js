@@ -173,6 +173,7 @@ function showPanel(hero, profile, stats, days) {
   halo.position.z = -0.15;
   const scan = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.94, 0.22), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }));
   scan.position.z = 0.05;
+  panelEl.object3D.traverse((o) => { o.geometry?.dispose(); o.material?.map?.dispose(); o.material?.dispose(); });
   panelEl.object3D.clear();
   panelEl.object3D.add(halo, panel, scan);
   panelFx = { halo, scan, h };
@@ -227,6 +228,7 @@ function startRide() {
     // Stop at the end of the path: no further movement, so a headset wearer can look around comfortably.
     R.mode = 'hold';
     const rig = $('#rig').object3D;
+    rig.position.copy(R.curve.getPointAt(1)); // matters when the ride was skipped (reduced motion)
     rig.rotation.set(0, Math.atan2(rig.position.x - hero.x, rig.position.z - hero.z), 0, 'YXZ');
     showPanel(hero, profile, stats, days);
     $('#vr-again').hidden = false;

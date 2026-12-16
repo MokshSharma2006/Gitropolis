@@ -6,7 +6,11 @@ export const AVENUE_EVERY = ROAD_EVERY; // kept for older imports
 export const SCALE = LOT / 5.2; // the flight and camera numbers were first tuned at a smaller grid
 
 /** One rule for every tower in the city, including the visitor's: more contributions, taller tower. */
-export const heightFor = (total) => Math.min(190, 2.5 + 1.25 * Math.pow(Math.max(total, 0), 0.56));
+export const heightFor = (total) => {
+  const h = 2.5 + 1.25 * Math.pow(Math.max(total, 0), 0.56);
+  // Up to 160 m the height follows the formula exactly; above that it flattens toward 200 m but never stops rising.
+  return Math.max(9, h <= 160 ? h : 160 + 40 * (1 - Math.exp(-(h - 160) / 40)));
+};
 
 export function mulberry32(seed) {
   let a = seed >>> 0;

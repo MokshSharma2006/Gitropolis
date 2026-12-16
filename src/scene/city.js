@@ -494,6 +494,7 @@ export function createCity(canvas, { lowPower = false, reducedMotion = false } =
       mode = 'arrived';
       return hero;
     },
+    skipFlight() { flight.skip(); },
     leaveTower() {
       mode = 'idle';
       animate(weights, { flight: 0, tower: 0, duration: 1600, ease: 'inOutCubic', onComplete: () => flight.clear() });
@@ -650,11 +651,13 @@ export function createCity(canvas, { lowPower = false, reducedMotion = false } =
 
     scene.render();
 
-    // Adaptive quality: if the first seconds run slowly, drop bloom and pixel ratio.
-    if (frames < 150) {
-      frames++;
-      if (frames > 20) acc += dt;
-      if (frames === 150 && acc / 130 > 0.034) degrade();
+    // Adaptive quality: every 150 frames, if the average frame is slower than ~30 fps, drop bloom and pixel ratio (once).
+    frames++;
+    if (frames > 20) acc += dt;
+    if (frames === 150) {
+      if (acc / 130 > 0.034) degrade();
+      frames = 0;
+      acc = 0;
     }
   }
 
