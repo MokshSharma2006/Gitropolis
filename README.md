@@ -6,7 +6,7 @@ Type a GitHub username and a VTOL aircraft flies you across thousands of towers 
 
 **Live demo:** https://gitropoliss.vercel.app/
 
-<!-- Add a short flight GIF or screenshot here, for example: ![Gitropolis](docs/flight.gif) -->
+![Gitropolis](public/og-image.jpg)
 
 ## Features
 
