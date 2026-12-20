@@ -64,7 +64,8 @@ const WEBSITE = {
  "url": "%SITE_URL%/",
  "name": "Gitropolis",
  "description": "A 3D night city where every GitHub contribution builds a taller tower.",
- "inLanguage": "en"
+ "inLanguage": "en",
+ "author": { "@type": "Person", "name": "Moksh Sharma", "url": "https://github.com/MokshSharma2006", "sameAs": ["https://github.com/MokshSharma2006"] },
 };
 const WEBAPP = {
  "@type": "WebApplication",
@@ -75,6 +76,10 @@ const WEBAPP = {
  "operatingSystem": "Any (modern browser with WebGL)",
  "browserRequirements": "Requires WebGL and JavaScript",
  "isAccessibleForFree": true,
+ "author": { "@type": "Person", "name": "Moksh Sharma", "url": "https://github.com/MokshSharma2006", "sameAs": ["https://github.com/MokshSharma2006"] },
+ "inLanguage": "en",
+ "image": "%SITE_URL%/og-image.jpg",
+ "sameAs": ["https://github.com/MokshSharma2006/Gitropolis"],
  "offers": {
   "@type": "Offer",
   "price": "0",
@@ -89,11 +94,13 @@ const PAGES = {
     title: "Gitropolis – Fly Into Your 3D GitHub Contribution City",
     desc: "Enter a GitHub username and fly through a living 3D night city to your own tower. Every contribution makes it taller. Free GitHub commit visualizer.",
     ogDesc: "Type a GitHub username, fly between thousands of towers, and land on the one your contributions built.",
+    keywords: "Gitropolis, GitHub contribution visualizer, GitHub contributions 3D, GitHub commit visualizer, GitHub profile visualizer, GitHub contribution graph 3D city, 3D city of GitHub contributions, GitHub tower, WebGL city, Babylon.js, developer portfolio tool, GitHub stats",
     graph: [WEBSITE, WEBAPP, FAQPAGE] },
   city: { path: '/city/', file: 'city/index.html', robots: "noindex, follow",
     title: "Your GitHub Tower – Gitropolis",
     desc: "Your GitHub contributions as a tower in a 3D city. Scroll to turn the camera around the city.",
     ogDesc: "Your GitHub contributions as a tower in a 3D city.",
+    keywords: "Gitropolis, GitHub tower, GitHub contributions 3D city, GitHub contribution graph, WebGL city",
     graph: [WEBSITE] },
 };
 
@@ -219,16 +226,24 @@ const TEMPLATE = `<!doctype html>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>{title}</title>
   <meta name="description" content="{desc}" />
+  <meta name="keywords" content="{keywords}" />
+  <meta name="author" content="Moksh Sharma" />
+  <meta name="language" content="English" />
+  <meta http-equiv="content-language" content="en" />
   <link rel="canonical" href="{site}{path}" />
+  <link rel="alternate" hreflang="en" href="{site}{path}" />
+  <link rel="alternate" hreflang="x-default" href="{site}{path}" />
   <meta name="robots" content="{robots}" />
   <meta name="theme-color" content="#0b1220" />
   <meta name="color-scheme" content="dark" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Gitropolis" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{og_desc}" />
   <meta property="og:url" content="{site}{path}" />
   <meta property="og:image" content="{site}/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="A night city with lit streets and cars and a plane flying toward a glowing green tower." />
@@ -236,13 +251,18 @@ const TEMPLATE = `<!doctype html>
   <meta name="twitter:title" content="{title}" />
   <meta name="twitter:description" content="{og_desc}" />
   <meta name="twitter:image" content="{site}/og-image.jpg" />
+  <meta name="twitter:image:alt" content="A night city with lit streets and cars and a plane flying toward a glowing green tower." />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="preconnect" href="https://api.github.com" crossorigin />
   {jsonld}
+  <!-- Google Tag Manager (loaded from /gtm-init.js so the CSP can stay free of inline scripts) -->
+  <script async src="/gtm-init.js"></script>
 </head>
 <body data-barba="wrapper" data-page="{ns}">
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P43WZL6B" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a class="skip" href="#main">Skip to content</a>
   <canvas id="city" aria-hidden="true"></canvas>
   <div class="veil" aria-hidden="true"></div>
@@ -349,7 +369,7 @@ const datalist = JSON.parse(readFileSync(join(ROOT, 'src/data/sample-developers.
 
 for (const [ns, p] of Object.entries(PAGES)) {
   const body = ns === 'home' ? HOME.replace('{FAQ_HTML}', faqHtml()) : CITY;
-  const html = fill(TEMPLATE, { title: p.title, desc: p.desc, og_desc: p.ogDesc, robots: p.robots, site: SITE, path: p.path, jsonld: jsonld(p.graph), ns, body, datalist });
+  const html = fill(TEMPLATE, { title: p.title, desc: p.desc, og_desc: p.ogDesc, keywords: p.keywords, robots: p.robots, site: SITE, path: p.path, jsonld: jsonld(p.graph), ns, body, datalist });
   const out = join(ROOT, p.file);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
