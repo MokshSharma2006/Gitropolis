@@ -8,7 +8,7 @@ const siteUrl = (
   process.env.SITE_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL
     ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'https://gitropolis.vercel.app')
+    : 'https://gitropoliss.vercel.app')
 ).replace(/\/$/, '');
 
 // Serves /api/github in `npm run dev` and `npm run preview`, using the same code Vercel runs.
