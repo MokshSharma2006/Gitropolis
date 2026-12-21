@@ -45,6 +45,33 @@ const devApi = () => {
   return { name: 'gitropolis-dev-api', configureServer: mount, configurePreviewServer: mount };
 };
 
+// Inject analytics only into the built HTML, never into checked-in templates.
+function productionTags() {
+  return {
+    name: 'gitropolis-production-tags',
+    apply: 'build',
+    transformIndexHtml() {
+      const id = process.env.GTM_CONTAINER_ID?.trim();
+      if (process.env.VERCEL_ENV !== 'production' || !id) return [];
+      if (!/^GTM-[A-Z0-9]+$/.test(id)) {
+        console.warn('Invalid GTM_CONTAINER_ID. Analytics disabled.');
+        return [];
+      }
+      return [
+        { tag: 'script', attrs: { async: true, src: '/gtm-init.js', 'data-gtm-id': id }, injectTo: 'head' },
+        {
+          tag: 'noscript',
+          children: [{ tag: 'iframe', attrs: {
+            src: 'https://www.googletagmanager.com/ns.html?id=' + id,
+            height: '0', width: '0', style: 'display:none;visibility:hidden', title: 'Google Tag Manager',
+          } }],
+          injectTo: 'body-prepend',
+        },
+      ];
+    },
+  };
+}
+
 const seoFiles = () => ({
   name: 'gitropolis-seo',
   transformIndexHtml: { order: 'pre', handler: (html) => html.replaceAll('%SITE_URL%', siteUrl) },
@@ -93,7 +120,7 @@ const seoFiles = () => ({
 });
 
 export default defineConfig({
-  plugins: [devApi(), seoFiles()],
+  plugins: [devApi(), seoFiles(), productionTags()],
   build: {
     target: 'es2022',
     sourcemap: false,

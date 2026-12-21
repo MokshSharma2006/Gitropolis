@@ -73,8 +73,6 @@ function schema(meta, url) {
     });
   return { '@context': 'https://schema.org', '@graph': graph };
 }
-const loader = await read('public/gtm-init.js');
-const container = loader.match(/'dataLayer', '(GTM-[A-Z0-9]+)'/)[1];
 const escape = (value) => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 const tags = (group, attr = 'name') =>
   Object.entries(group)
@@ -87,7 +85,6 @@ function page(meta, path, source) {
   const lines = [
     '<!-- Gitropolis SEO start -->',
     '    <meta charset="utf-8" />',
-    '    <script async src="/gtm-init.js"></script>',
     '    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />',
     '    <title>' + escape(title) + '</title>',
     tags({
@@ -135,13 +132,8 @@ function page(meta, path, source) {
     '    <!-- Gitropolis SEO end -->',
   ];
   const block = /<!-- Gitropolis SEO start -->[\s\S]*?<!-- Gitropolis SEO end -->/;
-  const fallback = /<!-- Google Tag Manager -->\s*<noscript>[\s\S]*?<\/noscript>/;
-  if (!block.test(source) || !fallback.test(source)) throw new Error('Missing metadata markers for ' + url);
-  const iframe =
-    '<!-- Google Tag Manager -->\n    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=' +
-    container +
-    '" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>';
-  return source.replace(block, () => lines.join('\n')).replace(fallback, () => iframe);
+  if (!block.test(source)) throw new Error('Missing metadata markers for ' + url);
+  return source.replace(block, () => lines.join('\n'));
 }
 const landing = await read('index.html');
 const headset = await read('vr/index.html');

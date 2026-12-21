@@ -1,7 +1,9 @@
 // Builds src/data/sample-developers.json: real public developers whose towers are placed in the city.
 // Run:  npm run seed          (uses GitHub's public contribution calendars, no token needed)
 // Add or remove logins in LOGINS below. Be polite: it waits between requests.
-import { writeFile } from 'node:fs/promises';
+import { rename, rm, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { parseCalendar } from '../api/_github.js';
 
 const LOGINS = [
   'torvalds', 'gaearon', 'sindresorhus', 'yyx990803', 'tj', 'addyosmani', 'paulirish', 'kentcdodds', 'mrdoob', 'antirez',
@@ -10,29 +12,48 @@ const LOGINS = [
   'ggerganov', 'wesbos', 'bvaughn', 'ThomasCrevoisier', 'egoist', 'developit', 'lukeed', 'nzakas', 'feross', 'substack',
 ];
 
-const decode = (s) => s.replace(/&amp;/g, '&');
-
 async function total(login) {
-  const res = await fetch(`https://github.com/users/${login}/contributions`, { headers: { 'User-Agent': 'gitropolis-seed' } });
+  const res = await fetch(`https://github.com/users/${login}/contributions`, {
+    headers: { 'User-Agent': 'gitropolis-seed' },
+    signal: AbortSignal.timeout(15000),
+  });
   if (!res.ok) throw new Error(`${login}: HTTP ${res.status}`);
-  const html = decode(await res.text());
-  let sum = 0;
-  let days = 0;
-  for (const m of html.matchAll(/<tool-tip[^>]*>(\d+) contributions? on [^<]*<\/tool-tip>/g)) { sum += Number(m[1]); days++; }
-  if (!days) throw new Error(`${login}: no calendar found`);
+  const days = parseCalendar(await res.text());
+  // GitHub returns a year, sometimes with extra days to align the first week.
+  if (days.length < 365 || days.length > 372 ||
+      days.some(d => !Number.isSafeInteger(d.count) || d.count < 0)) {
+    throw new Error(`${login}: invalid or incomplete calendar`);
+  }
+  const sum = days.reduce((n, d) => n + d.count, 0);
+  if (!Number.isSafeInteger(sum)) throw new Error(`${login}: invalid total`);
   return sum;
 }
 
-const out = [];
-for (const login of LOGINS) {
-  try {
-    const t = await total(login);
-    out.push({ login, total: t });
-    console.log(login.padEnd(18), t);
-  } catch (err) {
-    console.warn('skip', err.message);
+async function refresh() {
+  if (!LOGINS.length || new Set(LOGINS.map(x => x.toLowerCase())).size !== LOGINS.length) {
+    throw new Error('Empty or duplicate developer list');
   }
-  await new Promise((r) => setTimeout(r, 700));
+  const developers = [];
+  for (const login of LOGINS) {
+    if (developers.length) await new Promise(resolve => setTimeout(resolve, 700));
+    const count = await total(login);
+    developers.push({ login, total: count });
+    console.log(login.padEnd(18), count);
+  }
+  if (!developers.some(d => d.total > 0)) throw new Error('All totals are zero');
+  const file = new URL('../src/data/sample-developers.json', import.meta.url);
+  const temp = new URL(`./.developers-${randomUUID()}.tmp`, file);
+  const data = { updated: new Date().toISOString().slice(0, 10), developers };
+  try {
+    await writeFile(temp, JSON.stringify(data, null, 1) + '\n', { flag: 'wx' });
+    await rename(temp, file);
+  } finally {
+    await rm(temp, { force: true });
+  }
+  console.log(`Wrote ${developers.length} developers`);
 }
-await writeFile(new URL('../src/data/sample-developers.json', import.meta.url), JSON.stringify({ updated: new Date().toISOString().slice(0, 10), developers: out }, null, 1) + '\n');
-console.log(`wrote ${out.length} developers`);
+
+refresh().catch(error => {
+  console.error('Developer refresh failed. Previous dataset preserved.', error.message);
+  process.exitCode = 1;
+});

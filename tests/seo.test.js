@@ -2,16 +2,12 @@ import { readFileSync } from 'node:fs';
 import { it, expect } from 'vitest';
 
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const loader = read('public/gtm-init.js');
-const container = loader.match(/GTM-[A-Z0-9]+/)[0];
-
 it.each(['', 'city/', 'vr/'])(
-  'publishes one loader, matching fallback and route metadata for /%s',
+  'keeps analytics out of source HTML and verifies route metadata for /%s',
   (path) => {
     const html = read(path + 'index.html');
-    expect(html.match(/src="\/gtm-init.js"/g)).toHaveLength(1);
-    expect(html.match(/www\.googletagmanager\.com\/ns\.html/g)).toHaveLength(1);
-    expect(html).toContain('ns.html?id=' + container + '"');
+    expect(html).not.toContain('gtm-init.js');
+    expect(html).not.toContain('googletagmanager.com');
     const base = '%SITE_URL%/' + path;
     expect(html).toContain('rel="canonical" href="' + base + '"');
     expect(html).toContain('property="og:url" content="' + base + '"');

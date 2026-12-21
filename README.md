@@ -130,7 +130,7 @@ The interface uses JavaScript modules, HTML, CSS, Lucide icons and Anime.js. Bab
 | `npm run build` | Synchronize the pages and build the app into `dist/` |
 | `npm start` | Serve the compiled app and API using Node.js |
 | `npm run preview` | Preview the compiled app with Vite |
-| `npm run seed` | Refresh the sample developer file from GitHub. Review the changes before committing. |
+| `npm run seed` | Refresh all sample profiles from GitHub. Any failed or incomplete lookup aborts the refresh and keeps the previous file. Review the changes before committing. |
 
 ### Project map
 
@@ -167,7 +167,7 @@ The homepage and VR page are listed in the sitemap. City URLs use `noindex, foll
 
 Gitropolis stores display preferences in the browser. Profile names appear in URLs, page titles and browser history. If the app's API is unavailable, the browser may request data directly from GitHub and `github-contributions-api.jogruber.de`. Those services can receive the requested handle and the visitor's IP address.
 
-The [Google Tag Manager loader](public/gtm-init.js) runs on all three pages, including local builds. Tags configured in the container may receive the current URL and page title. If you host your own copy, replace or remove the container and its fallback before publishing. Review the tag configuration and consent settings for your deployment.
+Google Tag Manager is optional. In Vercel, set `GTM_CONTAINER_ID` (for example, `GTM-ABC1234`) for Production only and redeploy. Only builds with `VERCEL_ENV=production` and a valid ID include the loader and noscript iframe. Development, ordinary local builds and preview deployments omit both. To disable tracking, remove the variable and redeploy. Tags may receive profile URLs and page titles. Review your consent settings before enabling them.
 
 ## Troubleshooting
 
