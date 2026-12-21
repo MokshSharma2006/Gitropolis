@@ -41,17 +41,17 @@ void main(){
   gl_Position = viewProjection * vec4(world, 1.0);
 }`,
     fragment: HEAD + /* glsl */ `
-uniform float uTime; uniform vec4 uScan; uniform vec3 uScanColor;
+uniform float uTime; uniform vec4 uScan; uniform vec3 uScanColor; uniform vec3 uWindows;
 varying vec2 vUv; varying vec3 vNormal; varying vec3 vSize; varying vec4 vMeta; varying vec3 vWorld; varying float vDist;
 ${HASH}${FOG}
 void main(){
   vec3 n = normalize(vNormal);
-  float seed = vMeta.x;
+  float seed = floor(vMeta.x * 256.0 + 0.5) * 0.00390625;
   float tall = vMeta.z;
   float kind = hash(vec2(seed, 1.7));
   // 0 brick, 1 concrete, 2 glass: low blocks are brick or concrete, towers are glass.
   float type = tall > 0.5 ? 2.0 : (tall > 0.2 ? (kind > 0.45 ? 2.0 : 1.0) : (kind > 0.55 ? 0.0 : 1.0));
-  vec3 wall = type < 0.5 ? vec3(0.17, 0.105, 0.085) : (type < 1.5 ? vec3(0.15, 0.155, 0.165) : vec3(0.045, 0.08, 0.11));
+  vec3 wall = type < 0.5 ? vec3(0.12, 0.14, 0.21) : (type < 1.5 ? vec3(0.10, 0.145, 0.225) : vec3(0.045, 0.08, 0.11));
   wall *= 0.8 + 0.4 * hash(vec2(seed, 9.1));
   float moon = max(dot(n, normalize(vec3(-0.55, 0.45, -0.7))), 0.0);
   vec3 col;
@@ -68,10 +68,10 @@ void main(){
     col = wall * 0.3;
   } else {
     float fw = abs(n.x) > 0.5 ? vSize.z : vSize.x;
-    vec2 cs = type < 0.5 ? vec2(3.4, 3.2) : (type < 1.5 ? vec2(3.8, 3.9) : vec2(2.4, 3.9));
+    vec2 cs = type < 0.5 ? vec2(3.4, 3.2) : (type < 1.5 ? vec2(3.8, 3.9) : vec2(1.7, 3.0));
     vec2 cell = vec2(vUv.x * fw / cs.x, y / cs.y);
     vec2 id = floor(cell); vec2 f = fract(cell);
-    vec2 ws = type < 0.5 ? vec2(0.55, 0.55) : (type < 1.5 ? vec2(0.78, 0.55) : vec2(0.92, 0.86));
+    vec2 ws = type < 0.5 ? vec2(0.55, 0.55) : (type < 1.5 ? vec2(0.78, 0.55) : vec2(0.74, 0.68));
     vec2 mg = (1.0 - ws) * 0.5;
     float win = step(mg.x, f.x) * step(f.x, 1.0 - mg.x) * step(mg.y, f.y) * step(f.y, 1.0 - mg.y);
     float h1 = hash(id + seed * 57.3 + (abs(n.x) > 0.5 ? 11.0 : 0.0));
@@ -80,6 +80,7 @@ void main(){
     float lit = step(1.0 - litP, h1);
     float ck = hash(id * 3.7 + seed);
     vec3 lc = type < 0.5 ? (ck < 0.75 ? vec3(1.0, 0.76, 0.48) : vec3(0.5, 0.68, 1.0)) : (ck < 0.4 ? vec3(1.0, 0.8, 0.55) : (ck < 0.92 ? vec3(0.84, 0.93, 1.0) : vec3(0.5, 0.68, 1.0)));
+    lc = mix(lc,uWindows,ck<0.43?0.15:0.64);
     // Ground floor: shop fronts with a continuous lit band.
     float shop = step(y, 4.6) * step(1.0, y);
     float shopLit = step(0.25, hash(vec2(floor(vUv.x * fw / 4.0), seed * 31.0)));
@@ -91,10 +92,10 @@ void main(){
     col += vec3(1.0, 0.65, 0.35) * 0.09 * smoothstep(10.0, 0.0, y);
     vec3 base = col;
     col = mix(col, glassDark, win * (1.0 - lit));
-    col = mix(col, lc * (0.72 + 0.45 * h1) * (shop > 0.5 ? 1.1 : 1.0), win * lit);
+    col = mix(col, lc * (0.58 + 0.35 * h1) * (shop > 0.5 ? 1.1 : 1.0), win * lit);
     // Far away, individual windows shimmer: blend toward the average brightness of the facade instead.
-    vec3 avg = mix(base, vec3(0.95, 0.82, 0.62) * 0.55, ws.x * ws.y * litP * 0.8);
-    col = mix(avg, col, smoothstep(300.0, 80.0, vDist));
+    vec3 avg = mix(base, uWindows * 0.60, ws.x * ws.y * litP * 0.8);
+    col = mix(avg, col, (1.0-smoothstep(145.0, 435.0, vDist)));
     float dt = vSize.y - y;
     col = mix(col, vec3(0.9, 0.96, 1.0), vMeta.w * smoothstep(2.4, 0.0, dt) * 0.9);
   }
@@ -111,18 +112,18 @@ void main(){
     vertex: HEAD + /* glsl */ `
 attribute vec3 position;
 uniform mat4 world; uniform mat4 viewProjection; uniform mat4 view;
-varying vec3 vWorld; varying float vDist;
+varying vec3 vWorld; varying vec3 groundView;
 void main(){
   vec4 w = world * vec4(position, 1.0);
   vWorld = w.xyz;
-  vDist = length((view * w).xyz);
+  groundView = (view * w).xyz;
   gl_Position = viewProjection * w;
 }`,
     fragment: HEAD + /* glsl */ `
 uniform sampler2D uLots;
 uniform float uTime; uniform float uN; uniform float uLot;
 uniform vec3 uHero; uniform vec3 uGreen;
-varying vec3 vWorld; varying float vDist;
+varying vec3 vWorld; varying vec3 groundView;
 ${HASH}${FOG}
 void main(){
   vec2 g = vWorld.xz / uLot + (uN - 1.0) * 0.5;
@@ -197,7 +198,7 @@ void main(){
   float hd = distance(vWorld.xz, uHero.xy);
   col += uGreen * (exp(-hd * 0.018) * 0.38 + smoothstep(2.5, 0.0, abs(hd - 30.0)) * 0.3) * uHero.z;
   col = mix(uFogColor * 0.7, col, inCity);
-  col = mix(col, uFogColor, fogAmount(vDist));
+  col = mix(col, uFogColor, fogAmount(length(groundView)));
   gl_FragColor = vec4(col, 1.0);
 }`,
   },
@@ -304,7 +305,7 @@ void main(){ vDir = normalize(position); gl_Position = viewProjection * world * 
 uniform vec3 uZenith; uniform vec3 uMid; uniform vec3 uHorizon; uniform vec3 uGlow; uniform vec3 uFogColor;
 varying vec3 vDir;
 void main(){
-  float h = vDir.y;
+  float h = normalize(vDir).y;
   vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.32, h));
   col = mix(col, uZenith, smoothstep(0.22, 0.85, h));
   col += uGlow * exp(-abs(h) * 14.0) * 0.32; // light from the city on the horizon
@@ -312,7 +313,7 @@ void main(){
   float d = dot(vDir, m);
   col += vec3(0.85, 0.9, 1.0) * smoothstep(0.9984, 0.9991, d);
   col += vec3(0.4, 0.55, 0.75) * pow(max(d, 0.0), 80.0) * 0.3;
-  col = mix(col, uFogColor, smoothstep(0.02, -0.12, h));
+  col = mix(col, uFogColor, 1.0 - smoothstep(-0.042, 0.13, h));
   gl_FragColor = vec4(col, 1.0);
 }`,
   },

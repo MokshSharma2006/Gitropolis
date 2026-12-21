@@ -1,4 +1,4 @@
-// The visitor's tower, the plane, and the anime.js timeline that flies one to the other (Babylon.js).
+// The visitor's tower, the plane, and the flight from the hangar into orbit (Babylon.js).
 import { Vector3, Quaternion, Matrix, Color3, Axis } from '@babylonjs/core/Maths/math';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import { Mesh } from '@babylonjs/core/Meshes/mesh';
@@ -21,27 +21,35 @@ import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_clearcoat';
 import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_materials_emissive_strength';
 import '@babylonjs/loaders/glTF/2.0/Extensions/KHR_mesh_quantization';
 import aircraftUrl from '../assets/aircraft.glb?url';
-import { animate, createTimeline, cubicBezier, stagger } from 'animejs';
+import { airport } from './airport.js';
 import { clamp, smooth, capHeight, SCALE } from './config.js';
-import { flightPlan } from './path.js';
+import { clearRoofs, searchRoute, schedule, progressAt, runwayY } from './route.js';
 import { buildPolyline, sampleLine } from './curve.js';
 
-const FLOOR_COLORS = ['#15261c', '#14532d', '#16a34a', '#4ade80', '#dcfce7']; // the greens of a contribution graph
-const kill = (a) => { if (a) (a.cancel || a.pause).call(a); };
+const FLOOR_COLORS = ['#15261c', '#126044', '#1dbc83', '#4af6b4', '#bbffdf']; // the greens of a contribution graph
 const hex = (h) => Color3.FromHexString(h);
 
 function makeWing(name, sx, scene, mat) {
   const y = 0.035;
   const P = [
-    [0, y, 0.55], [0, y, -0.55], [sx * 2.7, y, -0.45], [sx * 2.7, y, -0.95],
-    [0, -y, 0.55], [0, -y, -0.55], [sx * 2.7, -y, -0.45], [sx * 2.7, -y, -0.95],
+    [0, y, 0.55],
+    [0, y, -0.55],
+    [sx * 2.7, y, -0.45],
+    [sx * 2.7, y, -0.95],
+    [0, -y, 0.55],
+    [0, -y, -0.55],
+    [sx * 2.7, -y, -0.45],
+    [sx * 2.7, -y, -0.95],
   ];
   // front (0) -> tip front (2) -> tip back (3) -> root back (1)
   const quad = (a, b, c, d) => [a, b, c, a, c, d];
   const idx = [
-    ...quad(0, 2, 3, 1), ...quad(4, 5, 7, 6), // top, bottom
-    ...quad(0, 4, 6, 2), ...quad(1, 3, 7, 5), // leading, trailing edge
-    ...quad(2, 6, 7, 3), ...quad(0, 1, 5, 4), // tip, root
+    ...quad(0, 2, 3, 1),
+    ...quad(4, 5, 7, 6), // top, bottom
+    ...quad(0, 4, 6, 2),
+    ...quad(1, 3, 7, 5), // leading, trailing edge
+    ...quad(2, 6, 7, 3),
+    ...quad(0, 1, 5, 4), // tip, root
   ];
   const vd = new VertexData();
   vd.positions = P.flat();
@@ -74,19 +82,45 @@ export function createFlight(ctx) {
   bodyMat.specularColor = hex('#ffffff');
   bodyMat.backFaceCulling = false;
   const goldMat = emissive('#4ade80', 1);
-  const add = (mesh, x, y, z) => { mesh.parent = proc; mesh.position.set(x, y, z); mesh.renderingGroupId = 2; return mesh; };
+  const add = (mesh, x, y, z) => {
+    mesh.parent = proc;
+    mesh.position.set(x, y, z);
+    mesh.renderingGroupId = 2;
+    return mesh;
+  };
 
-  add(CreateCapsule('fus', { radius: 0.32, height: 3.4, orientation: new Vector3(0, 0, 1), tessellation: 16 }, scene), 0, 0, 0).material = bodyMat;
+  add(
+    CreateCapsule(
+      'fus',
+      { radius: 0.32, height: 3.4, orientation: new Vector3(0, 0, 1), tessellation: 16 },
+      scene,
+    ),
+    0,
+    0,
+    0,
+  ).material = bodyMat;
   const nose = add(CreateSphere('nose', { diameter: 1, segments: 12 }, scene), 0, 0, 1.75);
-  nose.scaling.set(0.62, 0.62, 1.1); nose.material = goldMat;
+  nose.scaling.set(0.62, 0.62, 1.1);
+  nose.material = goldMat;
   for (const sx of [-1, 1]) {
     const wing = makeWing(`wing${sx}`, sx, scene, bodyMat);
-    wing.parent = proc; wing.position.set(0, -0.02, 0.1); wing.renderingGroupId = 2;
-    add(CreateBox('tip', { width: 0.08, height: 0.34, depth: 0.5 }, scene), sx * 2.7, 0.14, -0.7).material = goldMat;
-    add(CreateBox('stab', { width: 1.0, height: 0.05, depth: 0.42 }, scene), sx * 0.62, 0.02, -1.5).material = bodyMat;
-    add(CreateSphere('nav', { diameter: 0.2 }, scene), sx * 2.75, 0, -0.7).material = emissive(sx < 0 ? '#33ff99' : '#ff3355');
+    wing.parent = proc;
+    wing.position.set(0, -0.02, 0.1);
+    wing.renderingGroupId = 2;
+    add(CreateBox('tip', { width: 0.08, height: 0.34, depth: 0.5 }, scene), sx * 2.7, 0.14, -0.7).material =
+      goldMat;
+    add(
+      CreateBox('stab', { width: 1.0, height: 0.05, depth: 0.42 }, scene),
+      sx * 0.62,
+      0.02,
+      -1.5,
+    ).material = bodyMat;
+    add(CreateSphere('nav', { diameter: 0.2 }, scene), sx * 2.75, 0, -0.7).material = emissive(
+      sx < 0 ? '#33ff99' : '#ff3355',
+    );
   }
-  add(CreateBox('fin', { width: 0.06, height: 0.95, depth: 0.72 }, scene), 0, 0.55, -1.5).material = goldMat;
+  add(CreateBox('fin', { width: 0.06, height: 0.95, depth: 0.72 }, scene), 0, 0.55, -1.5).material =
+    goldMat;
   add(CreateSphere('engine', { diameter: 0.5 }, scene), 0, 0, -1.8).material = emissive('#ffb35c');
   const strobe = add(CreateSphere('strobe', { diameter: 0.18 }, scene), 0, 1.05, -1.6);
   strobe.material = emissive('#ffffff');
@@ -99,7 +133,12 @@ export function createFlight(ctx) {
   // Model space: nose toward +z, up is +y, about 10 m wide and 11 m long, centred near (0, 2.15, 1.1).
   const MODEL_SCALE = 1.0;
   const model = { ready: false, fans: [], spin: 0 };
-  const FANS = [['Torus.001_4', 1], ['Torus.013_28', -1], ['Torus.011_26', -1], ['Torus.012_27', 1]];
+  const FANS = [
+    ['Torus.001_4', 1],
+    ['Torus.013_28', -1],
+    ['Torus.011_26', -1],
+    ['Torus.012_27', 1],
+  ];
   async function loadAircraft() {
     try {
       const res = await ImportMeshAsync(aircraftUrl, scene);
@@ -109,7 +148,10 @@ export function createFlight(ctx) {
       const root = res.meshes[0];
       root.parent = pivot;
       root.position.set(0, -2.15, -1.1); // centre the model on the plane's origin
-      for (const m of res.meshes) { m.renderingGroupId = 2; m.isPickable = false; }
+      for (const m of res.meshes) {
+        m.renderingGroupId = 2;
+        m.isPickable = false;
+      }
       res.animationGroups.forEach((g) => g.stop());
       for (const [name, dir] of FANS) {
         const node = res.transformNodes.find((n) => n.name === name);
@@ -137,7 +179,11 @@ export function createFlight(ctx) {
   tvd.indices = Array.from({ length: TRAIL }, (_, i) => i);
   tvd.applyToMesh(trail, true);
   trail.setVerticesData('aAge', Array.from(trailAge), true, 1);
-  const trailMat = makeShader('trail', { attributes: ['position', 'aAge'], uniforms: ['viewProjection', 'view', 'uScale', 'uColor'], additive: true });
+  const trailMat = makeShader('trail', {
+    attributes: ['position', 'aAge'],
+    uniforms: ['viewProjection', 'view', 'uScale', 'uColor'],
+    additive: true,
+  });
   trailMat.fillMode = Material.PointListDrawMode;
   trailMat.setColor3('uColor', hex('#7ee0a0'));
   trail.material = trailMat;
@@ -152,19 +198,44 @@ export function createFlight(ctx) {
   const tower = new TransformNode('tower', scene);
   tower.setEnabled(false);
   const coreMat = emissive('#06081d');
-  const core = CreateBox('core', { size: 1 }, scene); core.material = coreMat; core.parent = tower;
-  const plinth = CreateBox('plinth', { size: 1 }, scene); plinth.material = emissive('#1a1d44'); plinth.parent = tower;
-  const crown = CreateCylinder('crown', { diameterTop: 0, diameterBottom: 1, height: 1, tessellation: 4 }, scene);
-  crown.material = emissive('#86efac'); crown.parent = tower; crown.rotation.y = Math.PI / 4;
-  const mast = CreateCylinder('mast', { diameterTop: 0.16, diameterBottom: 0.28, height: 1, tessellation: 8 }, scene);
-  mast.material = emissive('#dcfce7'); mast.parent = tower;
+  const core = CreateBox('core', { size: 1 }, scene);
+  core.material = coreMat;
+  core.parent = tower;
+  const plinth = CreateBox('plinth', { size: 1 }, scene);
+  plinth.material = emissive('#1a1d44');
+  plinth.parent = tower;
+  const crown = CreateCylinder(
+    'crown',
+    { diameterTop: 0, diameterBottom: 1, height: 1, tessellation: 4 },
+    scene,
+  );
+  crown.material = emissive('#86efac');
+  crown.parent = tower;
+  crown.rotation.y = Math.PI / 4;
+  const mast = CreateCylinder(
+    'mast',
+    { diameterTop: 0.16, diameterBottom: 0.28, height: 1, tessellation: 8 },
+    scene,
+  );
+  mast.material = emissive('#dcfce7');
+  mast.parent = tower;
   const floorMats = FLOOR_COLORS.map((c) => emissive(c));
   let floors = [];
-  [core, plinth, crown, mast].forEach((m) => { m.renderingGroupId = 2; });
+  [core, plinth, crown, mast].forEach((m) => {
+    m.renderingGroupId = 2;
+  });
 
   const BEAM_H = 420;
-  const beam = CreateCylinder('beam', { diameterTop: 1.2, diameterBottom: 3.4, height: BEAM_H, tessellation: 20, cap: Mesh.NO_CAP }, scene);
-  const beamMat = makeShader('beam', { attributes: ['position'], uniforms: ['worldViewProjection', 'uHeight', 'uColor', 'uOpacity', 'uTime'], additive: true });
+  const beam = CreateCylinder(
+    'beam',
+    { diameterTop: 1.2, diameterBottom: 3.4, height: BEAM_H, tessellation: 20, cap: Mesh.NO_CAP },
+    scene,
+  );
+  const beamMat = makeShader('beam', {
+    attributes: ['position'],
+    uniforms: ['worldViewProjection', 'uHeight', 'uColor', 'uOpacity', 'uTime'],
+    additive: true,
+  });
   beamMat.setFloat('uHeight', BEAM_H);
   beamMat.setColor3('uColor', hex('#22c55e'));
   beamMat.setFloat('uOpacity', 0);
@@ -172,7 +243,6 @@ export function createFlight(ctx) {
   beam.alwaysSelectAsActiveMesh = true;
   beam.renderingGroupId = 2;
   beam.setEnabled(false);
-  const beamState = { v: 0 };
 
   const rings = [0, 1, 2].map(() => {
     const m = CreateTorus('ring', { diameter: 2, thickness: 0.06, tessellation: 72 }, scene);
@@ -187,11 +257,21 @@ export function createFlight(ctx) {
     m.setEnabled(false);
     return m;
   });
-  const ringState = rings.map(() => ({ s: 0 }));
 
   /* ---------------------------------------------------------------- state */
-  const st = { phase: 'none', u: 0, g: 0, loopTheta: 0, roll: 0, hero: null, line: null, loopDir: 1, loopR: 22, loopY: 40 };
-  const tl = { main: null, rings: null, beam: null };
+  const st = {
+    phase: 'none',
+    u: 0,
+    g: 0,
+    loopTheta: 0,
+    roll: 0,
+    hero: null,
+    line: null,
+    loopDir: 1,
+    loopR: 22,
+    loopY: 40,
+  };
+  let field, finish;
   const prevTan = new Vector3(0, 0, 1);
   const curTan = new Vector3(0, 0, 1);
   const UP = new Vector3(0, 1, 0);
@@ -248,12 +328,25 @@ export function createFlight(ctx) {
   }
 
   function buildPath(hero) {
-    const plan = flightPlan(hero);
+    const plan = searchRoute(hero, ctx.N);
     st.loopDir = plan.dir;
     st.loopR = plan.R;
     st.loopY = plan.Y;
     st.loopTheta = plan.theta;
-    return buildPolyline(plan.pts.map(([x, y, z]) => new Vector3(x, y, z)));
+    const segments = 36;
+    const line = buildPolyline(
+      plan.pts.map(([x, y, z]) => new Vector3(x, y, z)),
+      segments,
+    );
+    clearRoofs(line, ctx.lots, hero);
+    st.schedule = schedule(line, plan.arcIndex, segments);
+    const { scanStart, arc } = st.schedule;
+    st.sweeps = Array.from({ length: 3 }, (_, i) => {
+      const point = new Vector3();
+      sampleLine(line, (scanStart + ((i + 0.22) * (arc - scanStart)) / 3) / line.total, point, curTan);
+      return point;
+    });
+    return line;
   }
 
   /* ----------------------------------------------------------- per-frame */
@@ -285,27 +378,82 @@ export function createFlight(ctx) {
     const f = tan;
     Vector3.CrossToRef(UP, f, left);
     left.normalize();
-    upV.copyFrom(UP).scaleInPlace(Math.cos(st.roll)).addInPlace(left.scale(Math.sin(st.roll)));
-    Vector3.CrossToRef(upV, f, right);       // x = y × z
+    upV
+      .copyFrom(UP)
+      .scaleInPlace(Math.cos(st.roll))
+      .addInPlace(left.scale(Math.sin(st.roll)));
+    Vector3.CrossToRef(upV, f, right); // x = y × z
     right.normalize();
-    Vector3.CrossToRef(f, right, upV);       // re-orthogonalise y = z × x
+    Vector3.CrossToRef(f, right, upV); // re-orthogonalise y = z × x
     Matrix.FromXYZAxesToRef(right, upV, f, tmpW);
     Quaternion.FromRotationMatrixToRef(tmpW, plane.rotationQuaternion);
+  }
+
+  function beacon(elapsed) {
+    for (const [i, r] of rings.entries()) {
+      const age = elapsed - i * 1.05;
+      const f = Math.max(0, age % 3.2) / 3.2;
+      r.setEnabled(age > 0);
+      r.scaling.setAll((2 + f * (2 - f) * 40) * SCALE * 0.8);
+      r.material.alpha = (1 - f) ** 2 * 0.7;
+    }
+  }
+
+  function advance(dt, time) {
+    const p = (st.progress = progressAt(st.schedule, st.elapsed));
+    const { scanStart, arc, turn } = st.schedule;
+    st.u = p.ratio;
+    if (p.distance < 600) field.show(smooth(clamp((st.elapsed - 0.55) / 1.55, 0, 1)));
+    else if (field.active) field.hide();
+    sampleLine(st.line, st.u, tmpV, curTan);
+    orient(tmpV, curTan, dt);
+    if (p.distance > 70) emitTrail(dt);
+    prevTan.copyFrom(curTan);
+    st.heading = Math.atan2(curTan.x, curTan.z);
+    if (p.phase === 3) {
+      const pulse = (3 * (p.distance - scanStart)) / (arc - scanStart);
+      const center = st.sweeps[Math.min(2, Math.floor(pulse))],
+        f = pulse % 1;
+      uniforms.scan.set(center.x, center.z, 200 * f, Math.sin(Math.PI * f));
+    }
+    if (p.phase >= 4) {
+      const u = p.arcProgress,
+        h = st.hero;
+      st.g = 1 - (1 - Math.min(1, u * 1.45)) ** 3;
+      growTower(st.g);
+      uniforms.hero.z = st.g;
+      beam.setEnabled(true);
+      beamMat.setFloat('uOpacity', 0.55 * st.g);
+      beacon(st.elapsed - turn);
+      uniforms.scan.set(h.x, h.z, 190 * SCALE * u, 1 - u);
+      weights.tower = smooth(clamp((u - 0.03) / 0.88, 0, 1));
+      st.cameraAngle = Math.atan2(plane.position.z - h.z, plane.position.x - h.x) - st.loopDir * 0.36;
+      st.arrival = time;
+    }
+    if (p.phase === 5) {
+      st.phase = 'loop';
+      finish?.();
+      finish = null;
+    }
   }
 
   function update(dt, time) {
     beamMat.setFloat('uTime', time);
     trailMat.setFloat('uScale', getScale());
     if (st.phase === 'path' && st.line) {
-      sampleLine(st.line, st.u, tmpV, curTan);
-      orient(tmpV, curTan, dt);
-      emitTrail(dt);
-      prevTan.copyFrom(curTan);
-      if (st.u >= 1) st.phase = 'loop';
+      const delta = clamp(time - (st.lastTick ?? time), 0, 0.35);
+      st.lastTick = time;
+      st.elapsed = Math.min(st.schedule.end, st.elapsed + delta);
+      advance(delta, time);
     } else if (st.phase === 'loop' && st.hero) {
-      st.loopTheta += st.loopDir * (9 / st.loopR) * dt;
+      st.loopTheta += st.loopDir * (12 / st.loopR) * dt;
+      beacon(st.schedule.end - st.schedule.turn + time - st.arrival);
       const th = st.loopTheta;
-      tmpV.set(st.hero.x + Math.cos(th) * st.loopR, st.loopY + Math.sin(time * 0.8) * 0.8, st.hero.z + Math.sin(th) * st.loopR);
+      tmpV.set(
+        st.hero.x + Math.cos(th) * st.loopR,
+        st.loopY + Math.sin(time * 0.8) * 0.8,
+        st.hero.z + Math.sin(th) * st.loopR,
+      );
       curTan.set(-Math.sin(th) * st.loopDir, 0, Math.cos(th) * st.loopDir);
       orient(tmpV, curTan, dt);
       emitTrail(dt);
@@ -313,29 +461,37 @@ export function createFlight(ctx) {
     }
     if (model.ready) {
       model.spin += dt * 20;
-      for (const f of model.fans) f.node.rotationQuaternion = f.base.multiply(Quaternion.RotationAxis(Axis.Y, model.spin * f.dir));
+      for (const f of model.fans)
+        f.node.rotationQuaternion = f.base.multiply(Quaternion.RotationAxis(Axis.Y, model.spin * f.dir));
     }
     strobe.setEnabled(Math.floor(time * 2.2) % 2 === 0);
   }
 
   /* ------------------------------------------------------------ cameras */
   const fwd = new Vector3();
-  function chasePose(pos, look, time) {
-    if (!plane.isEnabled()) { pos.set(0, 60, 0); look.set(0, 0, 0); return; }
-    fwd.copyFrom(curTan);
-    fwd.y *= 0.55;
-    fwd.normalize();
-    pos.copyFrom(plane.position).addInPlace(fwd.scale(-26));
-    pos.x += Math.sin(time * 0.7) * 1.6;
-    pos.y += 8.5;
-    look.copyFrom(plane.position).addInPlace(fwd.scale(24));
+  function chasePose(pos, look) {
+    if (!plane.isEnabled()) {
+      pos.set(0, 60, 0);
+      look.set(0, 0, 0);
+      return;
+    }
+    fwd.set(curTan.x, 0, curTan.z).normalize();
+    const climb = smooth(clamp((plane.position.y - runwayY) / 115, 0, 1));
+    const roll = smooth(clamp(st.progress.distance / 170, 0, 1));
+    const back = (window.innerWidth < 600 ? 24 : 17) + roll * 6 + climb * 15;
+    pos.copyFrom(plane.position).addInPlace(fwd.scale(-back));
+    pos.x += (window.innerWidth < 600 ? 0.8 : 2.7) * (1 - roll);
+    pos.y += 5.2 + roll * 3 + climb * 16;
+    look.copyFrom(plane.position).addInPlace(fwd.scale(5 + climb * 5));
+    look.y += 1.4 + Math.max(0, curTan.y) * 6;
   }
 
   function towerPose(pos, look, time, scroll) {
     const h = st.hero;
     if (!h) return false;
     const r = SCALE * Math.max(40, 30 + h.H * 0.45);
-    const th = 0.9 + time * 0.06 + scroll * Math.PI * 2; // scrolling turns the camera once round the tower
+    const th =
+      (st.cameraAngle ?? 0.9) + (time - (st.arrival ?? time)) * st.loopDir * 0.06 + scroll * Math.PI * 2; // scrolling turns the camera once round the tower
     const y = Math.max(h.H * 0.7 + 16, capHeight(h.H, r) + 10);
     pos.set(h.x + Math.cos(th) * r, y, h.z + Math.sin(th) * r);
     look.set(h.x, h.H * 0.52 + 4, h.z);
@@ -344,13 +500,33 @@ export function createFlight(ctx) {
 
   /* -------------------------------------------------------------- launch */
   function clear() {
-    kill(tl.main); kill(tl.rings); kill(tl.beam);
-    tl.main = tl.rings = tl.beam = null;
-    st.phase = 'none'; st.u = 0; st.g = 0; st.hero = null; st.line = null;
-    plane.setEnabled(false); tower.setEnabled(false); beam.setEnabled(false);
+    finish?.();
+    finish = null;
+    field?.hide();
+    Object.assign(st, {
+      roll: 0,
+      elapsed: 0,
+      lastTick: null,
+      arrival: null,
+      cameraAngle: null,
+      progress: null,
+      heading: 0,
+    });
+    st.phase = 'none';
+    st.u = 0;
+    st.g = 0;
+    st.hero = null;
+    st.line = null;
+    plane.setEnabled(false);
+    tower.setEnabled(false);
+    beam.setEnabled(false);
     beamMat.setFloat('uOpacity', 0);
-    rings.forEach((r) => { r.setEnabled(false); r.material.alpha = 0; });
+    rings.forEach((r) => {
+      r.setEnabled(false);
+      r.material.alpha = 0;
+    });
     trailAge.fill(2);
+    trail.updateVerticesData('aAge', trailAge);
     uniforms.hero.z = 0;
     uniforms.scan.w = 0;
     applyHero(null);
@@ -361,70 +537,52 @@ export function createFlight(ctx) {
     clear();
     applyHero(hero);
     placeTower(hero, weeks);
-    const D = reduced ? 0 : 14000;
-    const scanState = { r: 0, a: 1 };
-    const glow = { v: 0 };
-
+    if (reduced) {
+      st.g = 1;
+      growTower(1);
+      uniforms.hero.z = 1;
+      weights.flight = 0;
+      weights.tower = 1;
+      return Promise.resolve(hero);
+    }
+    st.line = buildPath(hero);
+    st.phase = 'path';
+    field ??= airport(scene, ctx.N);
+    plane.setEnabled(true);
+    weights.flight = 1;
+    weights.tower = 0;
+    prevTan.set(0, 0, 1);
+    advance(0, 0);
     return new Promise((resolve) => {
-      const t0 = reduced ? 0 : 500;
-      const timeline = createTimeline({ onComplete: () => resolve(hero) });
-      tl.main = timeline;
-
-      if (!reduced) {
-        st.line = buildPath(hero);
-        st.u = 0;
-        st.phase = 'path';
-        plane.setEnabled(true);
-        sampleLine(st.line, 0, tmpV, curTan);
-        prevTan.copyFrom(curTan);
-        plane.position.copyFrom(tmpV);
-        timeline
-          .add(weights, { flight: 1, tower: 0, duration: 1500, ease: 'inOutCubic' }, 0)
-          .add(st, { u: 1, duration: D, ease: cubicBezier(0.2, 0, 0.5, 0.92) }, t0);
-      } else {
-        st.phase = 'none';
-        timeline.add(weights, { flight: 0, tower: 1, duration: 1000, ease: 'inOutCubic' }, 0);
-      }
-
-      const growAt = reduced ? 200 : t0 + D * 0.5;
-      timeline
-        .add(st, { g: 1, duration: reduced ? 1400 : 4600, ease: 'outCubic', onUpdate: () => growTower(st.g) }, growAt)
-        .add(glow, { v: 1, duration: 2400, ease: 'outQuad', onUpdate: () => { uniforms.hero.z = glow.v; } }, growAt + 800);
-
-      const arriveAt = reduced ? 900 : t0 + D * 0.82;
-      timeline.call(() => {
-        beam.setEnabled(true);
-        rings.forEach((r) => r.setEnabled(true));
-        tl.beam = animate(beamState, { v: [0, 0.55], duration: 1800, ease: 'outQuad', onUpdate: () => beamMat.setFloat('uOpacity', beamState.v) });
-        tl.rings = animate(ringState, {
-          s: [0, 1], duration: 3200, ease: 'outQuad', loop: true, delay: stagger(1050),
-          onUpdate: () => {
-            rings.forEach((r, i) => {
-              const s = ringState[i].s;
-              r.scaling.setAll((2 + s * 40) * SCALE * 0.8);
-              r.material.alpha = (1 - s) * 0.7 * (s > 0 ? 1 : 0);
-            });
-          },
-        });
-      }, arriveAt);
-      timeline.add(scanState, {
-        r: [0, 190 * SCALE], a: [1, 0], duration: 3600, ease: 'outQuad',
-        onUpdate: () => uniforms.scan.set(hero.x, hero.z, scanState.r, scanState.a),
-      }, arriveAt);
-
-      if (!reduced) timeline.add(weights, { tower: 1, duration: 2400, ease: 'inOutCubic' }, t0 + D - 2200);
+      finish = () => resolve(hero);
     });
   }
 
   function debug() {
     plane.computeWorldMatrix(true);
     const m = plane.getWorldMatrix();
-    const n = (x, y, z) => Vector3.TransformNormal(new Vector3(x, y, z), m).normalize().asArray().map((v) => +v.toFixed(2));
-    return { tan: curTan.asArray().map((v) => +v.toFixed(2)), nose: n(0, 0, 1), left: n(1, 0, 0), up: n(0, 1, 0), roll: +st.roll.toFixed(2), phase: st.phase, u: +st.u.toFixed(2) };
+    const n = (x, y, z) =>
+      Vector3.TransformNormal(new Vector3(x, y, z), m)
+        .normalize()
+        .asArray()
+        .map((v) => +v.toFixed(2));
+    return {
+      tan: curTan.asArray().map((v) => +v.toFixed(2)),
+      nose: n(0, 0, 1),
+      left: n(1, 0, 0),
+      up: n(0, 1, 0),
+      roll: +st.roll.toFixed(2),
+      phase: st.phase,
+      u: +st.u.toFixed(2),
+    };
   }
 
   /** Jump straight to the landing (used by the Skip button). */
-  function skip() { if (tl.main && st.phase === 'path') tl.main.complete(); }
+  function skip() {
+    if (st.phase !== 'path') return;
+    st.elapsed = st.schedule.end;
+    advance(0, performance.now() / 1000);
+  }
 
   return { launch, clear, update, chasePose, towerPose, state: st, plane, debug, skip };
 }

@@ -20,3 +20,8 @@ button, .btn { appearance: none; cursor: pointer; border: 0; border-radius: 8px;
 .status.err { color: #fb7185; }
 .hint { font: 400 0.75rem var(--mono); color: var(--t3); margin: 0.75rem 0 0; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root{--accent:#54f2ad;--bg:#060a14}
+.ui{max-height:93dvh;overflow:auto}
+.ghost,.go{min-height:44px}
+.field input{font-size:16px}
+@media(max-width:420px){.field{flex-wrap:wrap;padding:8px}.go{width:100%}}
