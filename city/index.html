@@ -1,179 +1,337 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Your GitHub Tower – Gitropolis</title>
-  <meta name="description" content="Your GitHub contributions as a tower in a 3D city. Scroll to turn the camera around the city." />
-  <meta name="keywords" content="Gitropolis, GitHub tower, GitHub contributions 3D city, GitHub contribution graph, WebGL city" />
-  <meta name="author" content="Moksh Sharma" />
-  <meta name="language" content="English" />
-  <meta http-equiv="content-language" content="en" />
-  <link rel="canonical" href="%SITE_URL%/city/" />
-  <link rel="alternate" hreflang="en" href="%SITE_URL%/city/" />
-  <link rel="alternate" hreflang="x-default" href="%SITE_URL%/city/" />
-  <meta name="robots" content="noindex, follow" />
-  <meta name="theme-color" content="#0b1220" />
-  <meta name="color-scheme" content="dark" />
-  <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Gitropolis" />
-  <meta property="og:locale" content="en_US" />
-  <meta property="og:title" content="Your GitHub Tower – Gitropolis" />
-  <meta property="og:description" content="Your GitHub contributions as a tower in a 3D city." />
-  <meta property="og:url" content="%SITE_URL%/city/" />
-  <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
-  <meta property="og:image:type" content="image/jpeg" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="A night city with lit streets and cars and a plane flying toward a glowing green tower." />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Your GitHub Tower – Gitropolis" />
-  <meta name="twitter:description" content="Your GitHub contributions as a tower in a 3D city." />
-  <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
-  <meta name="twitter:image:alt" content="A night city with lit streets and cars and a plane flying toward a glowing green tower." />
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="manifest" href="/site.webmanifest" />
-  <link rel="preconnect" href="https://api.github.com" crossorigin />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@graph": [
+  <head>
+    <!-- Gitropolis SEO start -->
+    <meta charset="utf-8" />
+    <script async src="/gtm-init.js"></script>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Your GitHub Contribution Tower and Activity | Gitropolis</title>
+    <meta name="description" content="Explore a year of GitHub activity as a 3D tower. Review weekly contributions, compare developer profiles and save a shareable skyline." />
+    <meta name="keywords" content="Gitropolis, GitHub tower, GitHub contributions 3D city, GitHub contribution graph, WebGL city, GitHub profile comparison, GitHub activity heatmap, developer skyline" />
+    <meta name="author" content="Moksh Sharma" />
+    <meta name="language" content="English" />
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#060a14" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="%SITE_URL%/city/" />
+    <link rel="alternate" hreflang="en" href="%SITE_URL%/city/" />
+    <link rel="alternate" hreflang="x-default" href="%SITE_URL%/city/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Gitropolis" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content="Your GitHub Contribution Tower and Activity | Gitropolis" />
+    <meta property="og:description" content="Explore a year of GitHub activity as a 3D tower. Review weekly contributions, compare developer profiles and save a shareable skyline." />
+    <meta property="og:url" content="%SITE_URL%/city/" />
+    <meta property="og:image" content="%SITE_URL%/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Gitropolis in Midnight mode, with a green contribution tower above the 3D skyline and a GitHub username field." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Your GitHub Contribution Tower and Activity | Gitropolis" />
+    <meta name="twitter:description" content="Explore a year of GitHub activity as a 3D tower. Review weekly contributions, compare developer profiles and save a shareable skyline." />
+    <meta name="twitter:image" content="%SITE_URL%/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Gitropolis in Midnight mode, with a green contribution tower above the 3D skyline and a GitHub username field." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script id="page-schema" type="application/ld+json">
       {
-        "@type": "WebSite",
-        "@id": "%SITE_URL%/#website",
-        "url": "%SITE_URL%/",
-        "name": "Gitropolis",
-        "description": "A 3D night city where every GitHub contribution builds a taller tower.",
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Your GitHub Contribution Tower and Activity | Gitropolis",
+        "description": "Explore a year of GitHub activity as a 3D tower. Review weekly contributions, compare developer profiles and save a shareable skyline.",
+        "url": "%SITE_URL%/city/",
         "inLanguage": "en",
-        "author": {
-          "@type": "Person",
-          "name": "Moksh Sharma",
-          "url": "https://github.com/MokshSharma2006",
-          "sameAs": [
-            "https://github.com/MokshSharma2006"
-          ]
+        "isPartOf": {
+          "@id": "%SITE_URL%/#website"
         }
       }
-    ]
-  }
-  </script>
-  <!-- Google Tag Manager (loaded from /gtm-init.js so the CSP can stay free of inline scripts) -->
-  <script async src="/gtm-init.js"></script>
-</head>
-<body data-barba="wrapper" data-page="city">
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P43WZL6B" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-  <a class="skip" href="#main">Skip to content</a>
-  <canvas id="city" aria-hidden="true"></canvas>
-  <div class="veil" aria-hidden="true"></div>
-
-  <header class="bar">
-    <a class="mark" href="/" aria-label="Gitropolis home">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 21V12h4v9zM9 21V6h4v15zM15 21V9h4v12zM9 3h4v1.5H9z"/></svg>
-      <span>Gitropolis</span>
-    </a>
-    <nav aria-label="Main">
-      <a href="/#read" class="guide-link">Reading the skyline</a>
-      <a href="/#how" class="guide-link">How it works</a>
-      <a href="/#faq" class="guide-link">FAQ</a>
-      <a href="/vr/" data-barba-prevent>VR mode</a>
-    </nav>
-  </header>
-
-  <datalist id="sample-devs"><option value="torvalds"></option><option value="gaearon"></option><option value="sindresorhus"></option><option value="yyx990803"></option><option value="addyosmani"></option><option value="paulirish"></option><option value="kentcdodds"></option><option value="mrdoob"></option><option value="antirez"></option><option value="mojombo"></option><option value="JakeWharton"></option><option value="jessfraz"></option><option value="bradfitz"></option><option value="rich-harris"></option><option value="sebmarkbage"></option><option value="dhh"></option><option value="fabpot"></option><option value="taylorotwell"></option><option value="evanw"></option><option value="mitchellh"></option><option value="tpope"></option><option value="junegunn"></option><option value="BurntSushi"></option><option value="dtolnay"></option><option value="gvanrossum"></option><option value="jashkenas"></option><option value="getify"></option><option value="karpathy"></option><option value="ggerganov"></option><option value="wesbos"></option><option value="bvaughn"></option><option value="egoist"></option><option value="developit"></option><option value="lukeed"></option><option value="nzakas"></option><option value="feross"></option></datalist>
-  <button type="button" id="skip-flight" class="skip-flight">Skip flight</button>
-
-  <div id="alt" class="alt" hidden aria-hidden="true"><span id="alt-label">Altitude</span><span id="alt-val">0 m</span></div>
-  <div id="minimap" class="minimap" hidden role="img" aria-label="Minimap of the city. Click to look at a place."><span class="minimap-label">Map</span></div>
-  <div id="route" class="route" aria-hidden="true"><i></i></div>
-
-  <main id="main" data-barba="container" data-barba-namespace="city">
-      <section class="city-view" aria-labelledby="city-h">
-        <h1 id="city-h" class="sr">Your GitHub tower</h1>
-        <form id="fly-form" class="fly city-form" novalidate autocomplete="off">
-          <label for="username" class="sr">GitHub username</label>
-          <div class="field">
-            <span class="at" aria-hidden="true">@</span>
-            <input id="username" name="username" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="60" placeholder="github-username" list="sample-devs" required aria-describedby="form-status" />
-            <button id="fly-btn" type="submit"><span class="btn-label">Fetch and fly</span></button>
-          </div>
-          <p id="form-status" class="status" role="status" aria-live="polite"></p>
-        </form>
-        <p class="city-hint">Scroll to turn around the city. <button type="button" class="link-btn" id="explore-btn">Explore</button></p>
-        <div class="orbit-space" aria-hidden="true"></div>
-      </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap">
-      <nav class="foot-nav" aria-label="Footer"><a href="/vr/" data-barba-prevent>VR mode</a></nav>
-      <p>Gitropolis, a 3D GitHub contribution city</p>
-      <p>GitHub is a trademark of GitHub, Inc. This project is independent and not endorsed by GitHub. <a href="https://github.com/MokshSharma2006/Gitropolis" target="_blank" rel="noopener noreferrer">Source code and issues</a>.</p>
-      <p class="credit-line">Aircraft model <a href="https://sketchfab.com/3d-models/fire-bug-aircraft-d9ddaa4f215145adb1d8b018801c9e6e" target="_blank" rel="noopener noreferrer">"FIRE BUG AIRCRAFT"</a> by <a href="https://sketchfab.com/VertaScan" target="_blank" rel="noopener noreferrer">VertaScan</a>, licensed <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Simplified and compressed for the web.</p>
-    </div>
-  </footer>
-
-  <aside id="tower-card" class="card" hidden aria-labelledby="card-name" data-open="true">
-    <header class="card-head">
-      <img id="card-avatar" alt="" width="48" height="48" decoding="async" referrerpolicy="no-referrer" />
-      <div class="who">
-        <p class="scan"><i></i>Tower scan</p>
-        <h2 id="card-name">@user</h2>
-        <p id="card-sub">Your tower</p>
+    </script>
+    <!-- Gitropolis SEO end -->
+  </head>
+  <body>
+    <!-- Google Tag Manager -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P43WZL6B" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
+    <header>
+      <a href="/" class="brand"><img src="/favicon.svg" width="35" alt="" />Gitropolis</a>
+      <form id="city-search" role="search" hidden>
+        <input
+          type="search"
+          id="next-user"
+          aria-label="Search another GitHub profile"
+          placeholder="Search GitHub"
+          required
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          maxlength="150"
+        />
+        <button aria-label="Search another profile" title="Search another profile">
+          <i data-lucide="search"></i>
+        </button>
+        <div class="error" role="status"></div>
+      </form>
+      <nav>
+        <button data-open="guide"><i data-lucide="book-open"></i>How it works</button>
+        <button data-open="compare"><i data-lucide="git-compare-arrows"></i>Compare</button>
+        <a href="/vr/"><i data-lucide="box"></i>VR mode</a>
+      </nav>
+      <div class="right">
+        <a
+          class="outline source"
+          href="https://github.com/MokshSharma2006/Gitropolis"
+          target="_blank"
+          rel="noopener"
+          ><i data-lucide="code-xml"></i>Source code<i data-lucide="arrow-up-right"></i
+        ></a>
+        <button class="square" data-open="settings" aria-label="Settings">
+          <i data-lucide="settings-2"></i>
+        </button>
+        <button class="square mobile" data-open="menu" aria-label="Menu"><i data-lucide="menu"></i></button>
       </div>
-      <div class="card-actions">
-        <a id="stat-link" class="btn-solid" href="https://github.com" target="_blank" rel="noopener noreferrer">View on GitHub</a>
-        <button type="button" id="btn-explore" class="btn-ghost">Explore</button>
-        <button type="button" id="btn-share" class="btn-ghost">Share link</button>
-        <button type="button" id="btn-again" class="btn-ghost">Fly to another</button>
-      </div>
-      <button type="button" id="card-toggle" class="icon-btn" aria-expanded="true" aria-controls="card-body" aria-label="Collapse details"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </header>
-    <div id="card-body" class="card-body">
-      <div class="col-total">
-        <p class="big"><span id="stat-total">0</span><small id="stat-total-label">contributions in 12 months</small></p>
-        <p class="rank" id="stat-rank"></p>
-        <p class="demo-flag" id="demo-flag" hidden>Demo data, not this user's real activity</p>
-      </div>
-      <div class="col-graph">
-        <p class="heat-caption"><span id="stat-period">n/a</span><span>Busiest day <b id="stat-peak">0</b></span></p>
-        <div class="heat-scroll">
-          <div class="heat-months" id="heat-months" aria-hidden="true"></div>
-          <div class="heat-wrap">
-            <div class="heat-days" aria-hidden="true"><span>Mon</span><span>Wed</span><span>Fri</span></div>
-            <div class="heat" id="heat" role="img" aria-label="Contribution graph"></div>
+    <main id="landing">
+      <section id="hero">
+        <div class="scene">
+          <canvas id="sky" aria-label="Night city with a glowing green contribution tower"></canvas>
+          <div class="beacon"></div>
+          <div class="meteor"></div>
+        </div>
+        <div class="copy">
+          <div class="kicker"><span class="pulse"></span> GitHub contribution visualizer</div>
+          <h1>Your code.<br /><em>Your skyline.</em></h1>
+          <p>
+            Turn a year of GitHub contributions into a 3D tower. Fly through the city and see your activity,
+            week by week.
+          </p>
+          <form id="search">
+            <div class="field">
+              <span>@</span
+              ><input
+                id="username"
+                aria-label="GitHub username"
+                required
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                maxlength="150"
+                placeholder="GitHub username"
+              /><button class="primary">Build my tower<i data-lucide="arrow-right"></i></button>
+            </div>
+            <div class="error" role="alert"></div>
+          </form>
+          <div class="examples">
+            <span>Try</span><button data-user="torvalds">torvalds</button
+            ><button data-user="gaearon">gaearon</button><button data-user="yyx990803">yyx990803</button>
+          </div>
+          <div class="actions">
+            <button id="demo">
+              <span class="play"><i data-lucide="play"></i></span> Explore demo</button
+            ><button data-open="compare"><i data-lucide="git-compare-arrows"></i>Compare profiles</button>
           </div>
         </div>
-        <div class="heat-legend" aria-hidden="true"><span>Less</span><i data-l="0"></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i><span>More</span></div>
-      </div>
-      <dl class="facts">
-        <div><dt>Tower height</dt><dd id="stat-height">0 m</dd></div>
-        <div><dt>Public repositories</dt><dd id="stat-repos">n/a</dd></div>
-        <div><dt>Followers</dt><dd id="stat-followers">n/a</dd></div>
-        <div><dt>Following</dt><dd id="stat-following">n/a</dd></div>
-        <div><dt>Active days</dt><dd id="stat-active">0</dd></div>
-        <div><dt>Longest streak</dt><dd id="stat-streak">0 days</dd></div>
-      </dl>
-      <p class="credit">Aircraft model <a href="https://sketchfab.com/3d-models/fire-bug-aircraft-d9ddaa4f215145adb1d8b018801c9e6e" target="_blank" rel="noopener noreferrer">"FIRE BUG AIRCRAFT"</a> by <a href="https://sketchfab.com/VertaScan" target="_blank" rel="noopener noreferrer">VertaScan</a>, licensed <a href="http://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Simplified and compressed for the web.</p>
-    </div>
-  </aside>
-
-  <div id="explore-bar" class="explore-bar" hidden>
-    <p>Drag to rotate. Scroll or pinch to zoom. Click a tower to inspect it.</p>
-    <button type="button" id="explore-done" class="btn-ghost">Done</button>
-  </div>
-  <aside id="inspect" class="inspect" hidden aria-live="polite">
-    <button type="button" id="inspect-close" class="icon-btn" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
-    <div class="inspect-head"><img id="inspect-avatar" alt="" width="40" height="40" hidden referrerpolicy="no-referrer" /><div><h2 id="inspect-title">Tower</h2><p id="inspect-sub"></p></div></div>
-    <dl class="facts"><div><dt>Contributions</dt><dd id="inspect-total">0</dd></div><div><dt>Height</dt><dd id="inspect-height">0 m</dd></div></dl>
-    <p id="inspect-note" class="rank"></p>
-    <div class="actions"><button type="button" id="inspect-fly" class="btn-solid" hidden>Fly to this developer</button><a id="inspect-link" class="btn-ghost" href="https://github.com" target="_blank" rel="noopener noreferrer" hidden>View on GitHub</a></div>
-  </aside>
-
-  <div id="tower-tag" class="tag" hidden><span id="tag-text"></span></div>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-  <script type="module" src="/src/main.js"></script>
-</body>
+        <div class="scene-bar">
+          <span class="signature"
+            >Built by <a href="https://github.com/MokshSharma2006">Moksh Sharma</a></span
+          >
+          <div class="switcher">
+            <button id="prev" aria-label="Previous theme"><i data-lucide="chevron-left"></i></button>
+            <button
+              id="theme-toggle"
+              aria-expanded="false"
+              aria-controls="theme-panel"
+              title="Choose a city theme"
+            >
+              <img id="theme-thumb" width="280" height="168" alt="" />
+              <span class="theme-current">
+                <small>City theme</small>
+                <strong id="skyname" aria-live="polite">Midnight</strong>
+                <span class="theme-action"
+                  ><i data-lucide="layout-grid"></i><span id="theme-action-label">Change theme</span></span
+                >
+              </span>
+            </button>
+            <button id="next" aria-label="Next theme"><i data-lucide="chevron-right"></i></button>
+            <section id="theme-panel" aria-labelledby="theme-title" hidden>
+              <div class="theme-heading">
+                <h2 id="theme-title">City themes</h2>
+                <button id="dismiss-themes" aria-label="Close themes"><i data-lucide="x"></i></button>
+              </div>
+              <div class="theme-grid" id="theme-grid" role="group" aria-label="City themes"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+    </main>
+    <main id="studio" hidden>
+      <section id="stage">
+        <canvas id="flat" aria-label="Contribution skyline"></canvas
+        ><canvas
+          hidden
+          id="world"
+          aria-label="3D city. Drag to look around or use arrow keys in drone mode."
+        ></canvas>
+        <div id="switch" class="pill">
+          <button data-mode="flat"><i data-lucide="layers"></i>Skyline</button
+          ><button data-mode="world"><i data-lucide="plane"></i>Fly in 3D</button>
+        </div>
+        <div class="pill" id="photo">
+          <button id="save" title="Save skyline poster" aria-label="Download skyline poster">
+            <i data-lucide="download"></i></button
+          ><button id="share" title="Share profile link" aria-label="Share link">
+            <i data-lucide="share-2"></i>
+          </button>
+        </div>
+        <span id="tag" hidden></span
+        ><canvas
+          id="map"
+          hidden
+          width="244"
+          height="244"
+          title="Jump to a district"
+          aria-label="City minimap"
+        ></canvas>
+        <aside id="flight-nav" hidden aria-label="Flight navigation">
+          <div><strong id="flight-phase" role="status">Hangar 01</strong><small></small></div>
+          <canvas
+            id="route-map"
+            width="384"
+            height="312"
+            aria-label="Flight path from runway 01 to the green tower marker"
+          ></canvas>
+          <span></span><i></i>
+        </aside>
+        <div id="controls" hidden>
+          <button class="primary" id="skip">Skip flight<i data-lucide="arrow-right"></i></button>
+          <div id="cams" class="pill" hidden>
+            <button data-cam="Orbit">Orbit</button><button data-cam="Drone">Drone</button
+            ><button data-cam="Street">Street</button><button data-cam="Satellite">Satellite</button
+            ><button id="capture" aria-label="Save 3D photo" title="Save 3D photo">
+              <i data-lucide="camera"></i>
+            </button>
+          </div>
+          <input
+            id="street"
+            type="range"
+            min="10"
+            max="92"
+            value="40"
+            aria-label="Travel along avenue"
+            hidden
+          />
+          <div id="move" class="pill" hidden>
+            <button data-pan="-1,0" aria-label="Move left">←</button
+            ><button data-pan="0,-1" aria-label="Move forward">↑</button
+            ><button data-pan="0,1" aria-label="Move back">↓</button
+            ><button data-pan="1,0" aria-label="Move right">→</button>
+          </div>
+        </div>
+        <button class="outline" id="inspect" hidden></button>
+        <div id="stage-note" role="status"></div>
+      </section>
+      <section id="dashboard" aria-label="Profile details" hidden>
+        <div class="summary">
+          <div id="profiles"></div>
+          <button
+            id="collapse"
+            aria-label="Toggle profile details"
+            aria-controls="details"
+            aria-expanded="true"
+          >
+            <i data-lucide="chevron-down"></i>
+          </button>
+        </div>
+        <div id="details">
+          <div class="tabs">
+            <button data-tab="activity">Activity</button><button data-tab="campus">Repositories</button
+            ><button data-tab="history">Timeline</button>
+          </div>
+          <div id="data"></div>
+        </div>
+      </section>
+    </main>
+    <dialog id="guide">
+      <h2>How it works</h2>
+      <h3>One developer, one tower</h3>
+      <p>
+        Enter a GitHub username or profile URL. We read the public contribution calendar for the last year.
+        Commits, reviews, issues and pull requests can all contribute.
+      </p>
+      <h3>One week per floor</h3>
+      <p>
+        Read from the bottom up. Brighter floors mean busier weeks. Height follows total activity, with a 9
+        m minimum and a soft ceiling of 200 m. The skyline view scales towers to fit. In 3D, nearby
+        buildings are lowered for the flight.
+      </p>
+      <h3>Explore together</h3>
+      <p>
+        Compare two users at the same scale. Surrounding buildings are simulated, except for cached
+        white-roof samples in 3D. Activity measures frequency, not skill.
+      </p>
+      <h3>Credits &amp; privacy</h3>
+      <p>
+        Lookups go to this app’s server and GitHub. If the server is unavailable, your browser may send your
+        IP and the requested login to GitHub and github-contributions-api.jogruber.de. Sample mode needs no
+        account. Google Tag Manager loads on these pages. Configured tags may receive the page URL,
+        including profile names in the address bar. Gitropolis is independent of GitHub.
+      </p>
+      <p>
+        Aircraft
+        <a href="https://sketchfab.com/3d-models/fire-bug-aircraft-d9ddaa4f215145adb1d8b018801c9e6e"
+          >FIRE BUG AIRCRAFT</a
+        >
+        by <a href="https://sketchfab.com/VertaScan">VertaScan</a>, simplified and compressed under
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+      </p>
+    </dialog>
+    <dialog id="compare">
+      <h2>Compare profiles</h2>
+      <p>Two towers, one scale. Compare the past year of public contributions.</p>
+      <form id="pair">
+        <label
+          >First developer<input
+            required
+            name="first"
+            placeholder="torvalds"
+            autocapitalize="off"
+            maxlength="150" /></label
+        ><label
+          >Second developer<input
+            required
+            name="second"
+            placeholder="gaearon"
+            autocapitalize="off"
+            maxlength="150"
+        /></label>
+        <div class="error" role="alert"></div>
+        <button class="primary">Compare towers<i data-lucide="arrow-right"></i></button>
+      </form>
+      <button id="pairDemo" class="sub">Try a sample comparison</button>
+    </dialog>
+    <dialog id="settings">
+      <h2>Display settings</h2>
+      <div class="theme-label" id="theme-label">City theme</div>
+      <div class="theme-grid" id="palette" role="group" aria-labelledby="theme-label"></div>
+      <label
+        >Graphics quality<select id="quality">
+          <option value="auto">Auto · match device</option>
+          <option value="low">Low · battery saver</option>
+          <option value="high">High · full city</option>
+          <option value="flat">2D only · no WebGL</option>
+        </select></label
+      >
+      <label class="check"><input type="checkbox" id="motion" />Reduce motion and skip flights</label
+      ><label class="check"><input type="checkbox" id="auto" />Start in 3D on supported devices</label
+      ><button id="apply" class="primary">Save settings</button>
+    </dialog>
+    <dialog id="menu">
+      <h2>Gitropolis</h2>
+      <button data-open="guide">How it works</button><button data-open="compare">Compare profiles</button
+      ><a href="/vr/">VR mode</a><a href="https://github.com/MokshSharma2006/Gitropolis">Source code ↗</a>
+    </dialog>
+    <div id="status" role="status" hidden></div>
+    <noscript>Enable JavaScript to build a skyline.</noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
 </html>

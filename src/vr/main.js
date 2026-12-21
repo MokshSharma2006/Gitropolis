@@ -252,3 +252,8 @@ if (navigator.xr?.isSessionSupported) {
 
 const deep = parseUsername(new URLSearchParams(location.search).get('u') || '');
 if (deep && isValidUsername(deep)) { $('#vr-user').value = deep; setTimeout(() => ride(deep), 1200); }
+
+// Create look controls after A-Frame attaches scene services on mobile.
+const enableLook = () => $('#cam').setAttribute('look-controls', {reverseMouseDrag:false});
+if($('#scene').hasLoaded)enableLook();
+else $('#scene').addEventListener('loaded',enableLook,{once:true});

@@ -32,11 +32,11 @@ void main(){
 }`;
 
 const GROUND_VERT = /* glsl */ `
-varying vec3 vWorld; varying float vDist;
+varying vec3 vWorld; varying vec3 groundView;
 void main(){
   vec4 w = modelMatrix * vec4(position, 1.0);
   vWorld = w.xyz;
-  vDist = length((viewMatrix * w).xyz);
+  groundView = (viewMatrix * w).xyz;
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 

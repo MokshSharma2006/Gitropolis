@@ -16,10 +16,10 @@ export function flightPlan(hero) {
   const Rl = 22 * SCALE;
   const Hl = Math.max(hero.H + 9, base + 24);
   const pts = [];
-  const zs = [-440, -320, -220, -140, -90, -52, -22].map((v) => v * SCALE);
-  const ys = [155, 100, 60, 36, 24, 18, 15];
+  const zs = [-435, -335, -245, -165, -100, -57, -28];
+  const ys = [181, 142, 89, 48, 29, 18, 15];
   zs.forEach((dz, i) => {
-    const weave = Math.sin(i * 1.35 + hero.x * 0.01) * 15 * SCALE * Math.max(0, 1 - i / 5);
+    const weave = Math.sin(i * 1.35 + hero.x * 0.01) * 3.2 * Math.max(0, 1 - i / 3);
     pts.push([x0 + weave, ys[i], z0 + dz]);
   });
   pts.push([x0, 15, z0]);

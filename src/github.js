@@ -17,7 +17,7 @@ export class GhError extends Error {
 export function parseUsername(raw) {
   let v = String(raw || '').trim();
   v = v.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '');
-  v = v.split(/[/?#\s]/)[0];
+  v = v.split(/[/?#]/)[0];
   return v;
 }
 
@@ -39,7 +39,15 @@ export async function fetchProfile(login, signal) {
   if (res.status === 404) throw new GhError('not-found', `No GitHub user called @${login}.`);
   if (res.status === 403 || res.status === 429) {
     // Unauthenticated API limit reached. The tower can still be built without the avatar.
-    return { login, name: login, avatar: `https://github.com/${login}.png?size=120`, url: `https://github.com/${login}`, followers: null, following: null, repos: null };
+    return {
+      login,
+      name: login,
+      avatar: `https://github.com/${login}.png?size=120`,
+      url: `https://github.com/${login}`,
+      followers: null,
+      following: null,
+      repos: null,
+    };
   }
   if (!res.ok) throw new GhError('network', 'GitHub did not answer. Try again in a moment.');
   const j = await res.json();
@@ -62,27 +70,40 @@ export async function fetchContributions(login, signal) {
   if (res.status === 404) throw new GhError('not-found', `No contribution data for @${login}.`);
   if (!res.ok) throw new GhError('network', 'The contribution service is busy. Try again in a moment.');
   const j = await res.json();
-  const days = (j.contributions || []).map((d) => ({ date: d.date, count: d.count | 0, level: d.level | 0 }));
+  const days = (j.contributions || [])
+    .slice()
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((d) => ({ date: d.date, count: d.count | 0, level: d.level | 0 }));
   if (!days.length) throw new GhError('not-found', `No public contributions found for @${login}.`);
   return days;
 }
 
 /** Look up a developer: server function first, direct browser calls as a fallback. */
 export async function fetchDeveloper(login, signal) {
+  signal ??= AbortSignal.timeout(18000);
   try {
-    const res = await fetch(`/api/github?u=${encodeURIComponent(login)}`, { signal, headers: { Accept: 'application/json' } });
+    const res = await fetch(`/api/github?u=${encodeURIComponent(login)}`, {
+      signal,
+      headers: { Accept: 'application/json' },
+    });
     const type = res.headers.get('content-type') || '';
     if (type.includes('application/json')) {
       const j = await res.json();
-      if (res.ok && j.profile && Array.isArray(j.days) && j.days.length) return { profile: j.profile, days: j.days, source: 'server' };
-      if (res.status === 404) throw new GhError('not-found', j.message || `No GitHub user called @${login}.`);
-      if (res.status === 400) throw new GhError('invalid', j.message || 'That does not look like a GitHub username.');
+      if (res.ok && j.profile && Array.isArray(j.days) && j.days.length)
+        return { profile: j.profile, days: j.days, source: j.source || 'server' };
+      if (res.status === 404)
+        throw new GhError('not-found', j.message || `No GitHub user called @${login}.`);
+      if (res.status === 400)
+        throw new GhError('invalid', j.message || 'That does not look like a GitHub username.');
     }
   } catch (err) {
     if (err instanceof GhError || err?.name === 'AbortError') throw err;
     // Network trouble or no function available: fall through to the direct calls.
   }
-  const [profile, days] = await Promise.all([fetchProfile(login, signal), fetchContributions(login, signal)]);
+  const [profile, days] = await Promise.all([
+    fetchProfile(login, signal),
+    fetchContributions(login, signal),
+  ]);
   return { profile, days, source: 'direct' };
 }
 
@@ -90,13 +111,13 @@ export async function fetchDeveloper(login, signal) {
 export function demoContributions(login) {
   let s = 0;
   for (const c of login) s = (Math.imul(s, 31) + c.charCodeAt(0)) >>> 0;
-  const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const rnd = () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
   const days = [];
   const end = new Date();
   for (let i = 364; i >= 0; i--) {
     const d = new Date(end);
-    d.setDate(end.getDate() - i);
-    const wd = d.getDay();
+    d.setUTCDate(end.getUTCDate() - i);
+    const wd = d.getUTCDay();
     const base = wd === 0 || wd === 6 ? 0.25 : 0.7;
     const count = rnd() < base ? Math.floor(rnd() * rnd() * 22) : 0;
     days.push({ date: d.toISOString().slice(0, 10), count, level: 0 });
@@ -129,6 +150,8 @@ export function summarize(days) {
   // Same Sunday-start weeks as the heatmap, so floors and graph columns line up.
   const offset = days.length ? new Date(`${days[0].date}T00:00:00`).getDay() : 0;
   const weeks = Array(Math.ceil((days.length + offset) / 7)).fill(0);
-  days.forEach((d, i) => { weeks[Math.floor((i + offset) / 7)] += d.count; });
+  days.forEach((d, i) => {
+    weeks[Math.floor((i + offset) / 7)] += d.count;
+  });
   return { total, active, bestStreak: best, currentStreak: current, peak, weeks, dayCount: days.length };
 }

@@ -25,7 +25,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(favicon.svg|apple-touch-icon.png|og-image.jpg|site.webmanifest|gtm-init.js)",
+      "source": "/(favicon.svg|apple-touch-icon.png|og-image.jpg|site.webmanifest)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     }
   ]
