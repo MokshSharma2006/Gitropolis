@@ -15,24 +15,32 @@ const siteUrl = (
 const devApi = () => {
   // Note: the hook must not return anything, or Vite treats the return value as a post-middleware callback.
   const mount = (server) => {
-    server.middlewares.use('/api/github', async (req, res) => {
-      try {
-        const { default: handler } = await import('./api/github.js');
-        const url = new URL(req.url, 'http://localhost');
-        await handler(
-          { query: Object.fromEntries(url.searchParams) },
-          {
-            setHeader: (k, v) => res.setHeader(k, v),
-            status(code) { res.statusCode = code; return this; },
-            json(obj) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(obj)); },
-          },
-        );
-      } catch (err) {
-        res.statusCode = 500;
-        res.setHeader('Content-Type', 'application/json');
-        res.end(JSON.stringify({ error: 'server', message: String(err.message || err) }));
-      }
-    });
+    for (const route of ['github', 'repos'])
+      server.middlewares.use('/api/' + route, async (req, res) => {
+        try {
+          const { default: handler } =
+            route === 'github' ? await import('./api/github.js') : await import('./api/repos.js');
+          const url = new URL(req.url, 'http://localhost');
+          await handler(
+            { method: req.method, query: Object.fromEntries(url.searchParams) },
+            {
+              setHeader: (k, v) => res.setHeader(k, v),
+              status(code) {
+                res.statusCode = code;
+                return this;
+              },
+              json(obj) {
+                res.setHeader('Content-Type', 'application/json');
+                res.end(JSON.stringify(obj));
+              },
+            },
+          );
+        } catch (err) {
+          res.statusCode = 500;
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ error: 'server', message: String(err.message || err) }));
+        }
+      });
   };
   return { name: 'gitropolis-dev-api', configureServer: mount, configurePreviewServer: mount };
 };
@@ -72,12 +80,12 @@ const seoFiles = () => ({
 ## Key facts
 - URL: ${siteUrl}/
 - Input: a public GitHub username. No login, token or install.
-- Data: public GitHub contribution calendar for the last 12 months, fetched in the visitor's browser.
+- Data: public GitHub contribution calendar for the last 12 months, fetched through the server, with a public browser fallback.
 - Tower height: grows with total contributions (commits, pull requests, issues, reviews). The tower has one floor per week.
-- The surrounding skyline is a simulated city sized like typical GitHub activity. Only the searched user's tower is real data.
+- The surrounding skyline is a simulated city sized like typical GitHub activity. Searched users and cached samples use real data.
 - Click any tower while exploring: white-roofed towers are real sample developers, the rest are simulated.
-- Pages: / (landing page with the guide and FAQ), /city/ (the city view, no guide) and /vr/ (A-Frame and WebXR version).
-- Requires a browser with WebGL. Works on desktop and mobile.
+- Pages: / (landing page), /city/ (skyline and analytics) and /vr/ (A-Frame and WebXR version).
+- Use the 2D skyline on desktop or mobile. 3D and VR require WebGL 2.
 - Not affiliated with GitHub, Inc.
 `,
     });

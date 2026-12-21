@@ -11,7 +11,9 @@ export default async function handler(req, res) {
     return;
   }
   // Lower-case so Torvalds and torvalds share one cache entry (GitHub names are case-insensitive).
-  const login = String(req.query?.u ?? '').trim().toLowerCase();
+  const login = String(req.query?.u ?? '')
+    .trim()
+    .toLowerCase();
   if (!USERNAME_RE.test(login)) {
     res.status(400).json({ error: 'invalid', message: 'That does not look like a GitHub username.' });
     return;
@@ -26,6 +28,11 @@ export default async function handler(req, res) {
     if (!known) console.error(err); // details stay in the server log
     // Cache "no such user" briefly so repeated typos do not each cost a GitHub call.
     res.setHeader('Cache-Control', known && err.status === 404 ? 'public, s-maxage=300' : 'no-store');
-    res.status(known ? err.status : 502).json({ error: known ? err.code : 'upstream', message: known ? err.message : 'GitHub did not answer.' });
+    res
+      .status(known ? err.status : 502)
+      .json({
+        error: known ? err.code : 'upstream',
+        message: known ? err.message : 'GitHub did not answer.',
+      });
   }
 }
