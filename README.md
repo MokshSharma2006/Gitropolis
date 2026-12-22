@@ -2,7 +2,7 @@
 
 **Fly through a 3D city to the tower your GitHub activity built.**
 
-[Open Gitropolis](https://gitropoliss.vercel.app/) · [Try the demo](https://gitropoliss.vercel.app/city/?demo=solo) · [Compare two sample profiles](https://gitropoliss.vercel.app/city/?demo=pair) · [Explore in VR](https://gitropoliss.vercel.app/vr/)
+[Open Gitropolis](https://www.gitropolis.me/) · [Try the demo](https://www.gitropolis.me/city/?demo=solo) · [Compare two sample profiles](https://www.gitropolis.me/city/?demo=pair) · [Explore in VR](https://www.gitropolis.me/vr/)
 
 [![Gitropolis in Midnight mode with a green contribution tower rising above the city](public/og-image.jpg)](https://gitropoliss.vercel.app/)
 
