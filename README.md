@@ -4,7 +4,7 @@
 
 [Open Gitropolis](https://www.gitropolis.me/) · [Try the demo](https://www.gitropolis.me/city/?demo=solo) · [Compare two sample profiles](https://www.gitropolis.me/city/?demo=pair) · [Explore in VR](https://www.gitropolis.me/vr/)
 
-[![Gitropolis in Midnight mode with a green contribution tower rising above the city](public/og-image.jpg)](https://gitropoliss.vercel.app/)
+[![Gitropolis in Midnight mode with a green contribution tower rising above the city](public/og-image.jpg)](https://www.gitropolis.me/)
 
 Gitropolis turns a year of GitHub contributions into a skyscraper. The total determines its height, each floor represents a week, and brighter floors mark busier weeks. Enter a public GitHub username, an `@handle` or a profile URL to find your tower. You can also explore a sample city without a GitHub account.
 
