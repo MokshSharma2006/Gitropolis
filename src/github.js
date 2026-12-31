@@ -15,10 +15,28 @@ export class GhError extends Error {
 
 /** Accepts "torvalds", "@torvalds" or "https://github.com/torvalds" and returns "torvalds". */
 export function parseUsername(raw) {
-  let v = String(raw || '').trim();
-  v = v.replace(/^https?:\/\/(www\.)?github\.com\//i, '').replace(/^@/, '');
-  v = v.split(/[/?#]/)[0];
-  return v;
+  let value = String(raw || '').trim();
+
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const url = new URL(value);
+
+      if (!['github.com', 'www.github.com']
+        .includes(url.hostname)) return '';
+
+      const parts = url.pathname.split('/').filter(Boolean);
+
+      if (parts.length !== 1) return '';
+
+      value = parts[0];
+    } catch {
+      return '';
+    }
+  } else {
+    value = value.replace(/^@/, '');
+  }
+
+  return isValidUsername(value) ? value : '';
 }
 
 export const isValidUsername = (v) => USERNAME_RE.test(v);
@@ -144,7 +162,15 @@ export function summarize(days) {
   // Current streak counts back from the most recent day (today may still be empty).
   let current = 0;
   let k = days.length - 1;
-  if (k >= 0 && days[k].count === 0) k--;
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (
+    k >= 0 &&
+    days[k].date === today &&
+    days[k].count === 0
+  ) {
+    k--;
+  }
   for (; k >= 0 && days[k].count > 0; k--) current++;
 
   // Same Sunday-start weeks as the heatmap, so floors and graph columns line up.
