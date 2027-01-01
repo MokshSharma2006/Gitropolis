@@ -62,6 +62,7 @@ export function createCity(canvas, { lowPower = false, reducedMotion = false } =
     powerPreference: 'high-performance',
     stencil: false,
     preserveDrawingBuffer: false,
+    canvasTabIndex: 0,
   });
   let pixelRatio = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 1.75);
   engine.setHardwareScalingLevel(1 / pixelRatio);
