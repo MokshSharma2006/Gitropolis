@@ -135,6 +135,10 @@ No installation or authentication is required.
 Gitropolis is an independent project and is not affiliated with GitHub, Inc.
 `,
     });
+  },
+});
+
+export default defineConfig({
 
     export default defineConfig({
       plugins: [devApi(), seoFiles(), productionTags()],
