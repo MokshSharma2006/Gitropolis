@@ -61,10 +61,12 @@ function productionTags() {
         { tag: 'script', attrs: { async: true, src: '/gtm-init.js', 'data-gtm-id': id }, injectTo: 'head' },
         {
           tag: 'noscript',
-          children: [{ tag: 'iframe', attrs: {
-            src: 'https://www.googletagmanager.com/ns.html?id=' + id,
-            height: '0', width: '0', style: 'display:none;visibility:hidden', title: 'Google Tag Manager',
-          } }],
+          children: [{
+            tag: 'iframe', attrs: {
+              src: 'https://www.googletagmanager.com/ns.html?id=' + id,
+              height: '0', width: '0', style: 'display:none;visibility:hidden', title: 'Google Tag Manager',
+            }
+          }],
           injectTo: 'body-prepend',
         },
       ];
@@ -102,35 +104,50 @@ const seoFiles = () => ({
       fileName: 'llms.txt',
       source: `# Gitropolis
 
-> Gitropolis is a free web app that turns a GitHub contribution graph into a 3D night city. Enter a public GitHub username and a plane flies you between thousands of simulated developer towers to the tower built from that user's real contributions. More contributions make a taller tower.
+> Gitropolis is an interactive 3D GitHub contribution visualization platform that transforms developer activity into a virtual city.
 
-## Key facts
-- URL: ${siteUrl}/
-- Input: a public GitHub username. No login, token or install.
-- Data: public GitHub contribution calendar for the last 12 months, fetched through the server, with a public browser fallback.
-- Tower height: grows with total contributions (commits, pull requests, issues, reviews). The tower has one floor per week.
-- The surrounding skyline is a simulated city sized like typical GitHub activity. Searched users and cached samples use real data.
-- Click any tower while exploring: white-roofed towers are real sample developers, the rest are simulated.
-- Pages: / (landing page), /city/ (skyline and analytics) and /vr/ (A-Frame and WebXR version).
-- Use the 2D skyline on desktop or mobile. 3D and VR require WebGL 2.
-- Not affiliated with GitHub, Inc.
+## Main Pages
+
+- [Homepage](${siteUrl}/): Search for a GitHub developer.
+- [City Explorer](${siteUrl}/city/): Explore developer skylines and contribution analytics.
+- [Virtual Reality](${siteUrl}/vr/): Experience the city using WebXR.
+
+## Features
+
+- Interactive 3D developer towers.
+- Cinematic aircraft navigation.
+- GitHub contribution analytics.
+- Developer profile comparison.
+- Customizable city themes.
+- Contribution heatmaps and activity timelines.
+
+## Documentation
+
+- [GitHub Repository](https://github.com/MokshSharma2006/Gitropolis): Source code and documentation.
+- [Sitemap](${siteUrl}/sitemap.xml): Public website pages.
+- [Robots](${siteUrl}/robots.txt): Crawler directives.
+
+## Usage
+
+Enter a public GitHub username to visualize contribution activity.
+No installation or authentication is required.
+
+Gitropolis is an independent project and is not affiliated with GitHub, Inc.
 `,
     });
-  },
-});
 
-export default defineConfig({
-  plugins: [devApi(), seoFiles(), productionTags()],
-  build: {
-    target: 'es2022',
-    sourcemap: false,
-    chunkSizeWarningLimit: 700,
-    rollupOptions: {
-      input: {
-        main: resolve(import.meta.dirname, 'index.html'),
-        city: resolve(import.meta.dirname, 'city/index.html'),
-        vr: resolve(import.meta.dirname, 'vr/index.html'),
+    export default defineConfig({
+      plugins: [devApi(), seoFiles(), productionTags()],
+      build: {
+        target: 'es2022',
+        sourcemap: false,
+        chunkSizeWarningLimit: 700,
+        rollupOptions: {
+          input: {
+            main: resolve(import.meta.dirname, 'index.html'),
+            city: resolve(import.meta.dirname, 'city/index.html'),
+            vr: resolve(import.meta.dirname, 'vr/index.html'),
+          },
+        },
       },
-    },
-  },
-});
+    });
