@@ -75,11 +75,19 @@ function toast(message) {
   $('#status').hidden = false;
   notice = setTimeout(() => ($('#status').hidden = true), 4400);
 }
+let homeSkyKey;
 function draw(items = people) {
   cancelAnimationFrame(renderId);
   renderId = requestAnimationFrame(() => {
     if (!people.length) {
-      if (!$('.scene').classList.contains('ready')) drawSky(sky, { home: true, theme: opts.palette });
+      if (!$('.scene').classList.contains('ready')) {
+        // ResizeObserver also fires on initial layout. Reuse the current bitmap.
+        const key = [sky.clientWidth, sky.clientHeight, devicePixelRatio, opts.palette].join(':');
+        if (key !== homeSkyKey) {
+          drawSky(sky, { home: true, theme: opts.palette });
+          homeSkyKey = key;
+        }
+      }
       city?.resize();
       city?.sky(opts.palette);
     } else if (mode === 'flat') drawSky($('#flat'), { people: items, theme: opts.palette });
@@ -351,17 +359,12 @@ let flightId = 0;
 let noGL = false,
   loader;
 async function loadEngine() {
-  if (noGL) throw new Error('WebGL 2 unavailable');
-  if (!loader) {
-    const probe = document.createElement('canvas').getContext('webgl2');
-    if (!probe) {
-      noGL = true;
-      throw new Error('WebGL 2 unavailable');
-    }
-    probe.getExtension('WEBGL_lose_context')?.loseContext();
-    loader = import('./scene/city.js');
+  if (noGL || !window.WebGL2RenderingContext) {
+    noGL = true;
+    throw new Error('WebGL 2 unavailable');
   }
-  return loader;
+  // Let Babylon create and validate the only context on the actual city canvas.
+  return (loader ??= import('./scene/city.js'));
 }
 function mountCity(createCity, container) {
   container.prepend(scene);
@@ -370,16 +373,46 @@ function mountCity(createCity, container) {
     const lowPower =
       opts.quality === 'low' ||
       (opts.quality === 'auto' && (mobile.matches || navigator.deviceMemory <= 4));
-    city = createCity(scene, { lowPower, reducedMotion: opts.motion });
+    try {
+      city = createCity(scene, { lowPower, reducedMotion: opts.motion });
+    } catch (error) {
+      noGL = true;
+      throw error;
+    }
     city.sky(opts.palette);
     connect();
+  } else {
+    city.pause(false);
   }
-  city.pause(false);
+}
+
+// Yield between module evaluation and scene construction. A search reuses the
+// same module immediately and takes priority over the background preview.
+let lastTyping = -Infinity;
+$('#username').addEventListener('input', () => (lastTyping = performance.now()));
+function previewIdle() {
+  return new Promise((resolve) => {
+    function check() {
+      if (people.length || noGL) return resolve();
+      if (document.hidden) {
+        document.addEventListener('visibilitychange', check, { once: true });
+        return;
+      }
+      const delay = 350 - (performance.now() - lastTyping);
+      if (delay > 0) return setTimeout(check, delay);
+      resolve();
+    }
+    if (window.requestIdleCallback) window.requestIdleCallback(check, { timeout: 750 });
+    else setTimeout(check, 32);
+  });
 }
 async function preview() {
   if (people.length || opts.quality === 'flat' || navigator.connection?.saveData) return;
   try {
+    await previewIdle();
+    if (people.length || noGL) return;
     const { createCity } = await loadEngine();
+    await previewIdle();
     if (people.length || noGL) return;
     mountCity(createCity, $('.scene'));
     city.preview();
