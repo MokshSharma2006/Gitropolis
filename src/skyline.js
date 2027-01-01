@@ -11,9 +11,7 @@ export function drawSky(
   const dpr = poster ? 1 : Math.min(devicePixelRatio || 1, 2, Math.sqrt(3900000 / (w * h)));
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
-  // The static landing illustration shares startup time with the WebGL renderer.
-  // Prefer a CPU-backed canvas here so its many small fills don't queue ahead of 3D.
-  const g = canvas.getContext('2d', home ? { willReadFrequently: true } : undefined),
+  const g = canvas.getContext('2d'),
     rand = mulberry32(seed);
   g.scale(dpr, dpr);
   const small = w < 800,
