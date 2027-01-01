@@ -63,6 +63,11 @@ export function createCity(canvas, { lowPower = false, reducedMotion = false } =
     stencil: false,
     preserveDrawingBuffer: false,
   });
+  // Babylon can fall back to WebGL 1. The city shaders require WebGL 2.
+  if (engine.webGLVersion < 2) {
+    engine.dispose();
+    throw new Error('WebGL 2 unavailable');
+  }
   let pixelRatio = Math.min(window.devicePixelRatio || 1, lowPower ? 1.5 : 1.75);
   engine.setHardwareScalingLevel(1 / pixelRatio);
 
